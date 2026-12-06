@@ -23,23 +23,13 @@ import random
 # PART 1: GLOBAL SETUP, SESSION STATES & STYLESHEET
 # =======================================================
 
-# 1. Page Configuration and Theme Override (Light Mode Setup)
-import glob
-logo_files = glob.glob("photo_6244332980792922580_y.*")
-custom_tab_icon = logo_files[0] if logo_files else "⚖️"
+# =======================================================
+# PART 1: GLOBAL SETUP, SESSION STATES & STYLESHEET
+# =======================================================
 
-# CSS to force Light Mode and Hide Header Elements
+# Hide Deploy Button and Header Only (Allow Dark/Light Mode)
 st.markdown("""
     <style>
-    /* Force Light Theme Colors */
-    .stApp {
-        background-color: #FFFFFF !important;
-        color: #31333F !important;
-    }
-    div[data-testid="stSidebar"] {
-        background-color: #F0F2F6 !important;
-    }
-    /* Hide Deploy Button and Header */
     .stAppDeployButton {display: none !important;}
     header {visibility: hidden;}
     </style>
