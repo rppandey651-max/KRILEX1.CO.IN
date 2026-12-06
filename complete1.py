@@ -493,40 +493,40 @@ elif not st.session_state.logged_in:
         st.markdown('<div class="section-heading">OUR SERVICES / FEATURES</div>', unsafe_allow_html=True)
         f1, f2, f3 = st.columns(3, gap="medium")
         with f1:
-            st.markdown("""
+            st.markdown(f"""
                 <div class="feature-box">
                     <div style="font-size: 26px; margin-bottom: 10px;">📄</div>
-                    <div style="font-weight: 700; font-size: 16px; color: #0F172A; margin-bottom: 6px;">Caveat Applications</div>
-                    <div style="font-size: 13px; color: #475569; line-height: 1.5;">Dedicated module with permanent editable lines and instant court-ready PDF export.</div>
+                    <div style="font-weight: 700; font-size: 16px; color: {text_main}; margin-bottom: 6px;">Caveat Applications</div>
+                    <div style="font-size: 13px; color: {text_sub}; line-height: 1.5;">Dedicated module with permanent editable lines and instant court-ready PDF export.</div>
                 </div>
             """, unsafe_allow_html=True)
         with f2:
-            st.markdown("""
+            st.markdown(f"""
                 <div class="feature-box">
                     <div style="font-size: 26px; margin-bottom: 10px;">⚖️</div>
-                    <div style="font-weight: 700; font-size: 16px; color: #0F172A; margin-bottom: 6px;">Stay Applications</div>
-                    <div style="font-size: 13px; color: #475569; line-height: 1.5;">Separate and structured workflow designed specifically for urgent stay petitions.</div>
+                    <div style="font-weight: 700; font-size: 16px; color: {text_main}; margin-bottom: 6px;">Stay Applications</div>
+                    <div style="font-size: 13px; color: {text_sub}; line-height: 1.5;">Separate and structured workflow designed specifically for urgent stay petitions.</div>
                 </div>
             """, unsafe_allow_html=True)
         with f3:
-            st.markdown("""
+            st.markdown(f"""
                 <div class="feature-box">
                     <div style="font-size: 26px; margin-bottom: 10px;">📑</div>
-                    <div style="font-weight: 700; font-size: 16px; color: #0F172A; margin-bottom: 6px;">Entire Petitions & Notices</div>
-                    <div style="font-size: 13px; color: #475569; line-height: 1.5;">Quick templates for Writ Petitions, Delay Condonation, and legal notices.</div>
+                    <div style="font-weight: 700; font-size: 16px; color: {text_main}; margin-bottom: 6px;">Entire Petitions & Notices</div>
+                    <div style="font-size: 13px; color: {text_sub}; line-height: 1.5;">Quick templates for Writ Petitions, Delay Condonation, and legal notices.</div>
                 </div>
             """, unsafe_allow_html=True)
 
-        st.markdown("<hr style='margin: 35px 0 10px 0; border-color: #E2E8F0;'>", unsafe_allow_html=True)
+        st.markdown(f"<hr style='margin: 35px 0 10px 0; border-color: {border_col};'>", unsafe_allow_html=True)
 
         # 4. Who We Are (About Krilex)
         st.markdown('<div class="section-heading">WHO WE ARE (About Krilex)</div>', unsafe_allow_html=True)
         ab1, ab2 = st.columns(2, gap="large")
         with ab1:
-            st.markdown("""
+            st.markdown(f"""
                 <div class="about-left-box">
-                    <div style="font-weight: 700; font-size: 16px; color: #0F172A; margin-bottom: 10px;">🏛️ Trusted Legal Tech</div>
-                    <ul style="font-size: 14px; color: #334155; line-height: 1.7; padding-left: 18px; margin: 0;">
+                    <div style="font-weight: 700; font-size: 16px; color: {text_main}; margin-bottom: 10px;">🏛️ Trusted Legal Tech</div>
+                    <ul style="font-size: 14px; color: {text_sub}; line-height: 1.7; padding-left: 18px; margin: 0;">
                         <li>Standard Times New Roman (Size 14) court formatting.</li>
                         <li>100% secure and confidential client data handling.</li>
                         <li>Dedicated modules for High Court & District Court filings.</li>
@@ -534,12 +534,13 @@ elif not st.session_state.logged_in:
                 </div>
             """, unsafe_allow_html=True)
         with ab2:
-            st.markdown("""
-                <div style="font-size: 15px; color: #334155; line-height: 1.7; padding-top: 8px;">
-                    <strong>Krilex</strong> is a specialized legal drafting application built to save valuable time for advocates and legal professionals.<br><br>
+            st.markdown(f"""
+                <div style="font-size: 15px; color: {text_sub}; line-height: 1.7; padding-top: 8px;">
+                    <strong style="color: {text_main};">Krilex</strong> is a specialized legal drafting application built to save valuable time for advocates and legal professionals.<br><br>
                     With secure Gmail OTP authentication, voice-to-text paragraph dictation, and precise court formatting, we simplify daily judicial documentation.
                 </div>
             """, unsafe_allow_html=True)
+
 
         st.markdown("<hr style='margin: 35px 0 10px 0; border-color: #E2E8F0;'>", unsafe_allow_html=True)
 
