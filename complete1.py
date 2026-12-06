@@ -458,12 +458,24 @@ elif not st.session_state.logged_in:
                     c_name = st.text_input("Full Name")
                     c_contact = st.text_input("Email or Phone Number")
                     c_msg = st.text_area("Your Message", height=80)
-                    if st.form_submit_button("Send Message", type="primary"):
+                    
+                    btn_c1, btn_c2 = st.columns(2)
+                    with btn_c1:
+                        submit_contact = st.form_submit_button("Send Message", type="primary", use_container_width=True)
+                    with btn_c2:
+                        cancel_contact = st.form_submit_button("Cancel", use_container_width=True)
+
+                    if submit_contact:
                         if c_name and c_contact and c_msg:
                             st.success("Thank you! Your message has been sent.")
                             st.session_state.show_contact_box = False
+                            st.rerun()
                         else:
                             st.warning("Please fill in all fields.")
+                    elif cancel_contact:
+                        st.session_state.show_contact_box = False
+                        st.rerun()
+
 
         # 2. Hero Section (Non-Editable Language State ke hisaab se text)
         if st.session_state.app_lang == "HI":
@@ -608,13 +620,23 @@ elif not st.session_state.logged_in:
                     rev_name = st.text_input("Your Name & Court")
                     rev_rating = st.selectbox("Rating", [5, 4, 3, 2, 1], format_func=lambda x: "⭐" * x)
                     rev_text = st.text_area("Your Feedback", height=70)
-                    if st.form_submit_button("Submit Review", type="primary", use_container_width=True):
+                    
+                    rev_b1, rev_b2 = st.columns(2)
+                    with rev_b1:
+                        submit_rev = st.form_submit_button("Submit Review", type="primary", use_container_width=True)
+                    with rev_b2:
+                        cancel_rev = st.form_submit_button("Cancel", use_container_width=True)
+
+                    if submit_rev:
                         if rev_name.strip() and rev_text.strip():
                             if db.add_user_review(rev_name.strip(), rev_text.strip(), rev_rating):
                                 st.success("Thank you! Your review has been published.")
                                 st.rerun()
                         else:
                             st.warning("Please enter both your name and feedback.")
+                    elif cancel_rev:
+                        st.rerun()
+
 
 
 
