@@ -361,3 +361,46 @@ def update_user_subscription(user_id, plan_name, plan_price):
     except Exception as e:
         print(f"Subscription Update Error: {e}")
         return False
+        # --- Subscription Plans Table & Functions ---
+def init_subscriptions_table():
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS user_subscriptions (
+        user_id TEXT PRIMARY KEY,
+        plan_name TEXT DEFAULT 'Early Bird Free',
+        plan_price TEXT DEFAULT '₹0',
+        status TEXT DEFAULT 'Active',
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    """)
+    conn.commit()
+    conn.close()
+
+init_subscriptions_table()
+
+def update_user_subscription(user_id, plan_name, plan_price):
+    try:
+        conn = sqlite3.connect(DB_NAME)
+        cursor = conn.cursor()
+        cursor.execute(
+            """INSERT OR REPLACE INTO user_subscriptions (user_id, plan_name, plan_price, status, updated_at) 
+               VALUES (?, ?, ?, 'Active', CURRENT_TIMESTAMP)""",
+            (user_id, plan_name, plan_price)
+        )
+        conn.commit()
+        conn.close()
+        return True
+    except Exception:
+        return False
+
+def get_user_subscription(user_id):
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute("SELECT plan_name, plan_price, status FROM user_subscriptions WHERE user_id = ?", (user_id,))
+    row = cursor.fetchone()
+    conn.close()
+    if row:
+        return {"plan_name": row[0], "plan_price": row[1], "status": row[2]}
+    return {"plan_name": "Early Bird Free", "plan_price": "₹0", "status": "Active"}
+
