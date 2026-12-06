@@ -17,7 +17,8 @@ import time
 import os
 import base64
 import random
-
+import re
+from fpdf import FPDF
 
 # =======================================================
 # PART 1: GLOBAL SETUP, SESSION STATES & STYLESHEET
@@ -37,7 +38,7 @@ st.markdown("""
 
 # 2. Render Server Path Configuration for Logo
 LOGO_FILENAME = "photo_6244332980792922580_y"
-
+@st.cache_data
 def load_server_logo(filename):
     extensions = [".png", ".jpg", ".jpeg", ".PNG", ".JPG", ".JPEG"]
     for ext in extensions:
@@ -1960,13 +1961,6 @@ APPLICATION FOR {active_form.upper()} UNDER {provision_mapped}."""
                     "COUNSEL FOR",
                 ]
 
-                import re
-                formatted_html_lines = []
-                for line in final_document_string.split("\n"):
-                    stripped = line.strip()
-                    if stripped == "":
-                        formatted_html_lines.append("<div style='height: 14px;'></div>")
-                        continue
                 formatted_html_lines = []
                 for line in final_document_string.split("\n"):
                     stripped = line.strip()
@@ -2017,25 +2011,22 @@ APPLICATION FOR {active_form.upper()} UNDER {provision_mapped}."""
                     unsafe_allow_html=True
                 )
                 # =======================================================
-                # LEGAL PAPER PDF GENERATOR (8.5 x 14 INCHES, COMPLETE)
+                # LEGAL PAPER PDF GENERATOR (8.5 x 14 INCHES, CACHED)
                 # =======================================================
-                try:
-                    import re
-                    from fpdf import FPDF
-
-                    # Legal Paper Size: 215.9 mm x 355.6 mm
+                @st.cache_data(show_spinner=False)
+                def build_legal_pdf_cached(doc_text, b_lines, c_keys, r_keys):
                     pdf = FPDF(format=(215.9, 355.6), unit="mm")
-                    left_m = 38.1   # 1.5 inch left binding margin
-                    right_m = 25.4  # 1 inch right margin
-                    top_m = 25.4    # 1 inch top margin
-                    usable_w = 215.9 - left_m - right_m  # Exact 152.4 mm width
+                    left_m = 38.1
+                    right_m = 25.4
+                    top_m = 25.4
+                    usable_w = 215.9 - left_m - right_m
 
                     pdf.set_margins(left=left_m, top=top_m, right=right_m)
                     pdf.set_auto_page_break(auto=True, margin=25.4)
                     pdf.add_page()
 
                     clean_text = (
-                        final_document_string.replace("–", "-")
+                        doc_text.replace("–", "-")
                         .replace("—", "-")
                         .replace("`", "'")
                         .replace("’", "'")
@@ -2044,13 +2035,46 @@ APPLICATION FOR {active_form.upper()} UNDER {provision_mapped}."""
                     )
                     safe_text = clean_text.encode("latin-1", "replace").decode("latin-1")
 
+                    for raw_line in safe_text.split("\n"):
+                        stripped = raw_line.strip()
+                        if stripped == "":
+                            pdf.ln(4)
+                            continue
+
+                        pdf.set_x(left_m)
+                        if any(b_text in stripped for b_text in b_lines):
+                            pdf.set_font("Times", style="B", size=14)
+                        else:
+                            pdf.set_font("Times", style="", size=14)
+
+                        if stripped.startswith("SPLIT_ROW|"):
+                            _, left_part, right_part = stripped.split("|")
+                            current_y = pdf.get_y()
+                            pdf.cell(usable_w / 2, 9, text=left_part, align="L")
+                            pdf.set_xy(left_m + (usable_w / 2), current_y)
+                            pdf.cell(usable_w / 2, 9, text=right_part, align="R", new_x="LMARGIN", new_y="NEXT")
+                        elif stripped == "IN" or any(c_key in stripped for c_key in c_keys):
+                            pdf.multi_cell(usable_w, 9, text=stripped, align="C")
+                        elif any(r_key.upper() in stripped.upper() for r_key in r_keys):
+                            pdf.multi_cell(usable_w, 8, text=stripped, align="R")
+                        elif re.match(r'^\d+-', stripped):
+                            pdf.multi_cell(usable_w, 10, text=stripped, align="J")
+                            pdf.ln(6)
+                        elif stripped.startswith("It is, therefore"):
+                            pdf.multi_cell(usable_w, 10, text=stripped, align="J")
+                        else:
+                            pdf.multi_cell(usable_w, 9, text=stripped, align="L")
+
+                    return bytes(pdf.output())
+
+                try:
                     center_keywords = [
                         "IN THE HIGH COURT",
                         "***********",
                         "Caveat Application No.",
                         "(Under Section 148-A",
                         "On behalf of:",
-                        *[line for line in st.session_state.get("persist_caveators_formatted", c_name_mapped).split("\n")if line.strip()],
+                        *[line for line in st.session_state.get("persist_caveators_formatted", c_name_mapped).split("\n") if line.strip()],
                         "Proposed Misc. Petition",
                         "(Under ",
                         "VERSUS",
@@ -2075,40 +2099,9 @@ APPLICATION FOR {active_form.upper()} UNDER {provision_mapped}."""
                         "COUNSEL FOR",
                     ]
 
-                    for raw_line in safe_text.split("\n"):
-                        stripped = raw_line.strip()
-
-                        if stripped == "":
-                            pdf.ln(4)
-                            continue
-
-                        pdf.set_x(left_m)
-
-                        if any(b_text in stripped for b_text in bold_lines):
-                            pdf.set_font("Times", style="B", size=14)
-                        else:
-                            pdf.set_font("Times", style="", size=14)
-
-                        if stripped.startswith("SPLIT_ROW|"):
-                            _, left_part, right_part = stripped.split("|")
-                            current_y = pdf.get_y()
-                            pdf.cell(usable_w / 2, 9, text=left_part, align="L")
-                            pdf.set_xy(left_m + (usable_w / 2), current_y)
-                            pdf.cell(usable_w / 2, 9, text=right_part, align="R", new_x="LMARGIN", new_y="NEXT")
-                        elif stripped == "IN" or any(c_key in stripped for c_key in center_keywords):
-                            pdf.multi_cell(usable_w, 9, text=stripped, align="C")
-
-                        elif any(r_key.upper() in stripped.upper() for r_key in right_keywords):
-                            pdf.multi_cell(usable_w, 8, text=stripped, align="R")
-                        elif re.match(r'^\d+-', stripped):
-                            pdf.multi_cell(usable_w, 10, text=stripped, align="J")
-                            pdf.ln(6)
-                        elif stripped.startswith("It is, therefore"):
-                            pdf.multi_cell(usable_w, 10, text=stripped, align="J")
-                        else:
-                            pdf.multi_cell(usable_w, 9, text=stripped, align="L")
-
-                    real_pdf_bytes = bytes(pdf.output())
+                    real_pdf_bytes = build_legal_pdf_cached(
+                        final_document_string, bold_lines, center_keywords, right_keywords
+                    )
 
                     with act_col2:
                         st.download_button(
@@ -2122,9 +2115,6 @@ APPLICATION FOR {active_form.upper()} UNDER {provision_mapped}."""
                 except Exception as pdf_err:
                     with act_col2:
                         st.error(f"⚠️ PDF Error: {pdf_err}")
-
-
-
 
 # =======================================================
 # GLOBAL PERSISTENT FOOTER (APPEARS ON EVERY PAGE)
