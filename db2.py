@@ -288,3 +288,76 @@ def toggle_user_block_status(user_id, current_status):
     """
     st.toast(f"Privilege status toggled for user: {user_id}")
     return True
+# ==========================================================
+# --- 11. HOME PAGE REVIEWS & SUBSCRIPTION PLANS MODULE ---
+# ==========================================================
+
+def init_extra_tables():
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    
+    # Table for storing Home Page User Reviews
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS user_reviews (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        reviewer_name TEXT,
+        review_text TEXT,
+        rating INTEGER DEFAULT 5,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    """)
+    
+    # Table for tracking User Subscription Plans (Free / ₹20 Day Pass / ₹299 Pro)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS user_subscriptions (
+        user_id TEXT PRIMARY KEY,
+        plan_name TEXT DEFAULT 'Early Bird Free',
+        plan_price TEXT DEFAULT '₹0',
+        status TEXT DEFAULT 'Active',
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    """)
+    conn.commit()
+    conn.close()
+
+# Initialize new tables automatically
+init_extra_tables()
+
+def add_user_review(reviewer_name, review_text, rating=5):
+    try:
+        conn = sqlite3.connect(DB_NAME)
+        cursor = conn.cursor()
+        cursor.execute(
+            "INSERT INTO user_reviews (reviewer_name, review_text, rating) VALUES (?, ?, ?)",
+            (reviewer_name, review_text, rating)
+        )
+        conn.commit()
+        conn.close()
+        return True
+    except Exception as e:
+        print(f"Review Save Error: {e}")
+        return False
+
+def get_latest_reviews(limit=3):
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute("SELECT reviewer_name, review_text, rating FROM user_reviews ORDER BY id DESC LIMIT ?", (limit,))
+    rows = cursor.fetchall()
+    conn.close()
+    return rows
+
+def update_user_subscription(user_id, plan_name, plan_price):
+    try:
+        conn = sqlite3.connect(DB_NAME)
+        cursor = conn.cursor()
+        cursor.execute(
+            """INSERT OR REPLACE INTO user_subscriptions (user_id, plan_name, plan_price, status, updated_at) 
+               VALUES (?, ?, ?, 'Active', CURRENT_TIMESTAMP)""",
+            (user_id, plan_name, plan_price)
+        )
+        conn.commit()
+        conn.close()
+        return True
+    except Exception as e:
+        print(f"Subscription Update Error: {e}")
+        return False
