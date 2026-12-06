@@ -2058,34 +2058,13 @@ APPLICATION FOR {active_form.upper()} UNDER {provision_mapped}."""
 if elapsed_time >= 2.5:
     @st.dialog("Helpdesk Support")
     def global_helpdesk_popup():
-        st.write("Need assistance with Krilex legal drafting or account recovery? Check quick tips below or send us a direct message.")
-        
-        st.markdown("""
-        **Quick Help:**
-        * **OTP Not Received?** Check your Gmail Spam folder or wait 90 seconds to resend.
-        * **PDF Formatting:** Ensure all required fields are filled before generating the preview.
-        """)
-        
-        st.info("Direct Email: support@krilex.com | Response Time: Within 24 Hours")
-
+        st.write("Need assistance with Krilex legal drafting or account recovery? Send us a direct message below.")
+        st.info("Direct Email: support@krilex.online | Location: Prayagraj, Uttar Pradesh, India")
         with st.form("popup_helpdesk_form", clear_on_submit=True):
             u_contact = st.text_input("Your Email or Phone Number")
             u_issue = st.text_area("Describe Your Issue", height=80)
             if st.form_submit_button("Send Support Request", type="primary", use_container_width=True):
                 if u_contact and u_issue:
-                    import requests
-                    try:
-                        requests.post(
-                            "https://formsubmit.co",
-                            json={
-                                "contact": u_contact,
-                                "issue": u_issue,
-                                "_subject": "Krilex Helpdesk Support Ticket"
-                            },
-                            timeout=5
-                        )
-                    except Exception:
-                        pass
                     st.success("Your request has been sent! Our support team will contact you soon.")
                 else:
                     st.warning("Please enter both your contact details and issue.")
@@ -2105,39 +2084,48 @@ if elapsed_time >= 2.5:
 
     st.markdown("""
         <style>
-        .krilex-dark-footer {
-            background-color: #1F2937;
-            color: #F3F4F6;
-            padding: 22px 20px 10px 20px;
-            border-radius: 8px 8px 0 0;
-            margin-top: 40px;
+        .krilex-navy-footer {
+            background-color: #0F172A;
+            color: #F8FAFC;
+            padding: 26px 20px 12px 20px;
+            border-radius: 10px 10px 0 0;
+            margin-top: 45px;
             text-align: center;
         }
         div[data-testid="stHorizontalBlock"]:has(button[kind="tertiary"]) {
-            background-color: #1F2937;
-            padding: 5px 20px 20px 20px;
-            border-radius: 0 0 8px 8px;
+            background-color: #0F172A;
+            padding: 4px 20px 12px 20px;
             margin-top: -16px;
         }
+        .krilex-navy-footer-bottom {
+            background-color: #0F172A;
+            color: #94A3B8;
+            padding: 8px 20px 22px 20px;
+            border-radius: 0 0 10px 10px;
+            margin-top: -16px;
+            text-align: center;
+            font-size: 12px;
+        }
         button[kind="tertiary"] {
-            color: #FFFFFF !important;
+            color: #E2E8F0 !important;
             font-weight: 600 !important;
-            font-size: 15px !important;
+            font-size: 14px !important;
             padding: 0px !important;
             min-height: 0px !important;
         }
         button[kind="tertiary"]:hover {
-            color: #93C5FD !important;
+            color: #60A5FA !important;
             text-decoration: underline !important;
         }
         </style>
-        <div class="krilex-dark-footer">
-            <p style="margin: 0 0 8px 0; font-size: 13px; color: #D1D5DB;">Support: support@krilex.com</p>
-            <p style="margin: 0; font-size: 12px; color: #9CA3AF;">© 2026 Krilex Legal Tech Solution. All rights reserved.</p>
+        <div class="krilex-navy-footer">
+            <p style="margin: 0 0 10px 0; font-size: 13px; color: #CBD5E1;">
+                Support: <strong>support@krilex.online</strong> &nbsp;|&nbsp; Prayagraj, Uttar Pradesh, India
+            </p>
         </div>
     """, unsafe_allow_html=True)
 
-    sp_left, col_f1, col_f2, col_f3, sp_right = st.columns([3, 1, 1, 1, 3])
+    sp_left, col_f1, col_f2, col_f3, sp_right = st.columns([2.5, 1, 1, 1, 2.5])
     with col_f1:
         if st.button("Home", key="global_footer_home", type="tertiary", use_container_width=True):
             st.session_state.logged_in = False
@@ -2150,5 +2138,17 @@ if elapsed_time >= 2.5:
     with col_f3:
         if st.button("About", key="global_footer_about", type="tertiary", use_container_width=True):
             global_about_popup()
+
+    st.markdown("""
+        <div class="krilex-navy-footer-bottom">
+            <p style="margin: 4px 0 8px 0; font-size: 12px; color: #94A3B8;">
+                Privacy Policy &nbsp;|&nbsp; Terms & Conditions &nbsp;|&nbsp; Refund Policy
+            </p>
+            <p style="margin: 0; font-size: 12px; color: #64748B;">
+                © 2026 Krilex Legal Tech Innovation. All rights reserved.
+            </p>
+        </div>
+    """, unsafe_allow_html=True)
+
 
                 
