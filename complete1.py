@@ -1,10 +1,23 @@
 import streamlit as st
+import glob
+
+logo_files = glob.glob("photo_6244332980792922580_y.*")
+custom_tab_icon = logo_files[0] if logo_files else "⚖️"
+
+st.set_page_config(
+    page_title="KRILEX Legal Tech Innovation",
+    page_icon=custom_tab_icon,
+    layout="wide",
+    initial_sidebar_state="collapsed"
+)
+
 import streamlit.components.v1 as components
-import db2 as db  # Reads directly from your db2.py file
+import db2 as db
 import time
 import os
 import base64
 import random
+
 
 # =======================================================
 # PART 1: GLOBAL SETUP, SESSION STATES & STYLESHEET
@@ -14,13 +27,6 @@ import random
 import glob
 logo_files = glob.glob("photo_6244332980792922580_y.*")
 custom_tab_icon = logo_files[0] if logo_files else "⚖️"
-
-st.set_page_config(
-    page_title="KRILEX Legal Tech Innovation",
-    page_icon=custom_tab_icon,
-    layout="wide"
-)
-
 
 # CSS to force Light Mode and Hide Header Elements
 st.markdown("""
