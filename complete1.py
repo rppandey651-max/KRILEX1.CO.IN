@@ -930,6 +930,8 @@ else:
     with hdr_c3:
         with st.popover(f"👤 Adv. {st.session_state.username}", use_container_width=True):
             st.markdown(f"##### Adv. {st.session_state.username}")
+            user_sub = db.get_user_subscription(st.session_state.username)
+            st.caption(f"💳 Plan: **{user_sub['plan_name']}** ({user_sub['plan_price']})")
             if st.button("🏠 Dashboard Home", key="pop_dash_home", use_container_width=True):
                 st.session_state.active_app_tile = None
                 st.session_state.footer_page = None
@@ -939,6 +941,7 @@ else:
                 st.session_state.logged_in = False
                 st.session_state.page = "main"
                 st.rerun()
+
 
     st.markdown("<hr style='margin: 10px 0 20px 0; border-color: #E2E8F0;'>", unsafe_allow_html=True)
 
