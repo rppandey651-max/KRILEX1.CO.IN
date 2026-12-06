@@ -2156,6 +2156,36 @@ if elapsed_time >= 2.5:
         * **100% Secure & Confidential:** Protected with two-step OTP verification so your client details stay private.
         """)
 
+    @st.dialog("Privacy Policy")
+    def global_privacy_popup():
+        st.markdown("""
+        **1. Data Collection & Usage**
+        Krilex collects only essential registration details (Name, Email, Phone Number) for secure 2-Step OTP authentication and account management.
+        
+        **2. Client Confidentiality**
+        All legal drafts, party names, and case details entered into the drafting workstation remain strictly private and are never shared with third parties.
+        """)
+
+    @st.dialog("Terms & Conditions")
+    def global_terms_popup():
+        st.markdown("""
+        **1. Authorized Usage**
+        Krilex Legal Tech Innovation is designed to assist advocates and legal professionals with procedural document formatting.
+        
+        **2. User Responsibility**
+        Users are advised to review all generated court drafts, dates, and statutory provisions before official court filing.
+        """)
+
+    @st.dialog("Refund Policy")
+    def global_refund_popup():
+        st.markdown("""
+        **1. Digital Access & Subscriptions**
+        Payments made for the 24-Hour Day Pass or Monthly Advocate Pro plan grant instant digital access to PDF downloads and drafting tools.
+        
+        **2. Support & Resolution**
+        In case of duplicate billing or technical payment failure, please contact **support@krilex.online** within 48 hours for verification and resolution.
+        """)
+
     st.markdown("""
         <style>
         .krilex-navy-footer {
@@ -2168,13 +2198,13 @@ if elapsed_time >= 2.5:
         }
         div[data-testid="stHorizontalBlock"]:has(button[kind="tertiary"]) {
             background-color: #0F172A;
-            padding: 4px 20px 12px 20px;
+            padding: 4px 20px 10px 20px;
             margin-top: -16px;
         }
         .krilex-navy-footer-bottom {
             background-color: #0F172A;
             color: #94A3B8;
-            padding: 8px 20px 22px 20px;
+            padding: 6px 20px 22px 20px;
             border-radius: 0 0 10px 10px;
             margin-top: -16px;
             text-align: center;
@@ -2199,6 +2229,7 @@ if elapsed_time >= 2.5:
         </div>
     """, unsafe_allow_html=True)
 
+    # Row 1: Home | Helpdesk | About
     sp_left, col_f1, col_f2, col_f3, sp_right = st.columns([2.5, 1, 1, 1, 2.5])
     with col_f1:
         if st.button("Home", key="global_footer_home", type="tertiary", use_container_width=True):
@@ -2213,16 +2244,26 @@ if elapsed_time >= 2.5:
         if st.button("About", key="global_footer_about", type="tertiary", use_container_width=True):
             global_about_popup()
 
+    # Row 2: Privacy Policy | Terms & Conditions | Refund Policy (Working Buttons)
+    sp_l2, col_p1, col_p2, col_p3, sp_r2 = st.columns([1.8, 1.3, 1.5, 1.3, 1.8])
+    with col_p1:
+        if st.button("Privacy Policy", key="global_footer_privacy", type="tertiary", use_container_width=True):
+            global_privacy_popup()
+    with col_p2:
+        if st.button("Terms & Conditions", key="global_footer_terms", type="tertiary", use_container_width=True):
+            global_terms_popup()
+    with col_p3:
+        if st.button("Refund Policy", key="global_footer_refund", type="tertiary", use_container_width=True):
+            global_refund_popup()
+
     st.markdown("""
         <div class="krilex-navy-footer-bottom">
-            <p style="margin: 4px 0 8px 0; font-size: 12px; color: #94A3B8;">
-                Privacy Policy &nbsp;|&nbsp; Terms & Conditions &nbsp;|&nbsp; Refund Policy
-            </p>
-            <p style="margin: 0; font-size: 12px; color: #64748B;">
+            <p style="margin: 4px 0 0 0; font-size: 12px; color: #64748B;">
                 © 2026 Krilex Legal Tech Innovation. All rights reserved.
             </p>
         </div>
     """, unsafe_allow_html=True)
+
 
 
                 
