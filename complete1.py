@@ -314,101 +314,141 @@ if elapsed_time < 2.5:
 elif not st.session_state.logged_in:
     
     if st.session_state.page == "main":
-        st.markdown("""
+        # Dark / Light Mode के हिसाब से कलर सेट करना
+        is_dark = st.session_state.dark_mode
+        bg_color = "#0F172A" if is_dark else "#FFFFFF"
+        card_bg = "#1E293B" if is_dark else "#FFFFFF"
+        text_main = "#F8FAFC" if is_dark else "#1E293B"
+        text_sub = "#CBD5E1" if is_dark else "#475569"
+        border_col = "#334155" if is_dark else "#E2E8F0"
+        about_bg = "#1E293B" if is_dark else "#F8FAFC"
+        popular_bg = "#3F1221" if is_dark else "#FFF1F2"
+
+        st.markdown(f"""
             <style>
-            .block-container {
+            .stApp, [data-testid="stAppViewContainer"] {{
+                background-color: {bg_color} !important;
+                color: {text_main} !important;
+            }}
+            .block-container {{
                 max-width: 1050px !important;
                 padding-top: 1.5rem !important;
-            }
-            .hero-main-title {
+            }}
+            .hero-main-title {{
                 text-align: center;
                 font-size: 2.7rem;
                 font-weight: 800;
-                color: #1E293B;
+                color: {text_main};
                 margin: 25px 0 22px 0;
                 line-height: 1.2;
                 letter-spacing: -0.5px;
-            }
-            .section-heading {
+            }}
+            .section-heading {{
                 text-align: center;
                 font-size: 1.15rem;
                 font-weight: 800;
-                color: #1E293B;
+                color: {text_main};
                 letter-spacing: 0.8px;
                 margin: 30px 0 18px 0;
                 text-transform: uppercase;
-            }
-            .feature-box {
-                background: #FFFFFF;
-                border: 1px solid #E2E8F0;
+            }}
+            .feature-box {{
+                background: {card_bg};
+                border: 1px solid {border_col};
                 border-radius: 12px;
                 padding: 20px;
-                box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
                 height: 100%;
                 transition: transform 0.2s;
-            }
-            .feature-box:hover {
+            }}
+            .feature-box:hover {{
                 transform: translateY(-3px);
-                border-color: #CBD5E1;
-            }
-            .about-left-box {
-                background: #F8FAFC;
-                border: 1px solid #E2E8F0;
+                border-color: #9F1239;
+            }}
+            .about-left-box {{
+                background: {about_bg};
+                border: 1px solid {border_col};
                 border-radius: 12px;
                 padding: 22px;
                 height: 100%;
-            }
-            .plan-box {
-                background: #FFFFFF;
-                border: 1px solid #CBD5E1;
+            }}
+            .plan-box {{
+                background: {card_bg};
+                border: 1px solid {border_col};
                 border-radius: 14px;
                 padding: 22px 16px;
                 text-align: center;
-                box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+                box-shadow: 0 4px 10px rgba(0,0,0,0.06);
                 margin-bottom: 10px;
-            }
-            .plan-box-popular {
-                background: #FFF1F2;
+            }}
+            .plan-box-popular {{
+                background: {popular_bg};
                 border: 2px solid #9F1239;
                 border-radius: 14px;
                 padding: 22px 16px;
                 text-align: center;
                 box-shadow: 0 6px 16px rgba(159, 18, 57, 0.14);
                 margin-bottom: 10px;
-            }
-            .plan-price {
+            }}
+            .plan-price {{
                 font-size: 2.2rem;
                 font-weight: 800;
-                color: #0F172A;
+                color: {text_main};
                 margin: 8px 0;
-            }
-            /* Custom Hero Primary Button (Maroon/Crimson like Mockup) */
-            div.stButton > button[kind="primary"] {
+            }}
+            /* Primary Button Style */
+            div.stButton > button[kind="primary"] {{
                 background-color: #881337 !important;
                 border-color: #881337 !important;
                 color: #FFFFFF !important;
                 font-weight: 600 !important;
                 border-radius: 8px !important;
-            }
-            div.stButton > button[kind="primary"]:hover {
+            }}
+            div.stButton > button[kind="primary"]:hover {{
                 background-color: #9F1239 !important;
                 border-color: #9F1239 !important;
-            }
+            }}
+            /* Non-editable Clean Pill Buttons for Header */
+            div.stButton > button[kind="secondary"] {{
+                background-color: {card_bg} !important;
+                color: {text_main} !important;
+                border: 1px solid {border_col} !important;
+                border-radius: 8px !important;
+                font-weight: 600 !important;
+                user-select: none !important;
+            }}
             </style>
         """, unsafe_allow_html=True)
 
-        # 1. Top Header (Logo Left | Contact Us & Language Toggle Right)
-        h_col1, h_col2, h_col3, h_col4 = st.columns([2.2, 4.2, 1.4, 1.2])
+        # 1. Top Header (Logo Left | Contact Us | Dark/Light Switch | Non-Editable EN / हिं Buttons)
+        h_col1, h_col2, h_col3, h_col4, h_col5, h_col6 = st.columns([2.4, 2.6, 1.4, 1.1, 0.75, 0.75])
+        
         with h_col1:
             if logo_base64:
                 st.markdown(f'<div style="display:flex; align-items:center;"><img src="{logo_base64}" width="125"></div>', unsafe_allow_html=True)
             else:
-                st.markdown("<h3 style='color:#0F294A; margin:0; font-weight:800;'>⚖️ KRILEX</h3>", unsafe_allow_html=True)
+                st.markdown(f"<h3 style='color:{text_main}; margin:0; font-weight:800;'>⚖️ KRILEX</h3>", unsafe_allow_html=True)
+        
         with h_col3:
             if st.button("Contact Us", key="top_contact_btn", use_container_width=True):
                 st.session_state.show_contact_box = not st.session_state.get("show_contact_box", False)
+        
+        # Dark / Light Mode Toggle Button (Image ki tarah Moon/Sun icon ke saath)
         with h_col4:
-            lang_choice = st.selectbox("Lang", ["EN | हिं", "हिं | EN"], label_visibility="collapsed", key="landing_lang_toggle")
+            mode_label = "☀️ Light" if st.session_state.dark_mode else "🌙 Dark"
+            if st.button(mode_label, key="theme_toggle_btn", use_container_width=True):
+                st.session_state.dark_mode = not st.session_state.dark_mode
+                st.rerun()
+
+        # Non-Editable EN & हिं Buttons (Koi typing/dropdown box nahi)
+        with h_col5:
+            if st.button("EN", key="btn_lang_en", type="primary" if st.session_state.app_lang == "EN" else "secondary", use_container_width=True):
+                st.session_state.app_lang = "EN"
+                st.rerun()
+        with h_col6:
+            if st.button("हिं", key="btn_lang_hi", type="primary" if st.session_state.app_lang == "HI" else "secondary", use_container_width=True):
+                st.session_state.app_lang = "HI"
+                st.rerun()
 
         # Contact Us Expandable Box
         if st.session_state.get("show_contact_box", False):
@@ -425,13 +465,14 @@ elif not st.session_state.logged_in:
                         else:
                             st.warning("Please fill in all fields.")
 
-        # 2. Hero Section
-        if lang_choice == "हिं | EN":
+        # 2. Hero Section (Non-Editable Language State ke hisaab se text)
+        if st.session_state.app_lang == "HI":
             hero_txt = "हाई कोर्ट और डिस्ट्रिक्ट कोर्ट के अधिवक्ताओं के लिए<br>स्मार्ट लीगल ड्राफ्टिंग"
         else:
             hero_txt = "Smart Legal Drafting for High<br>Court & District Court Advocates"
 
         st.markdown(f'<div class="hero-main-title">{hero_txt}</div>', unsafe_allow_html=True)
+
 
         sp_l, b_col1, b_col2, sp_r = st.columns([2.3, 1.8, 1.6, 2.3])
         with b_col1:
