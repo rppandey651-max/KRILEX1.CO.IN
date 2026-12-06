@@ -57,6 +57,11 @@ logo_base64 = load_server_logo(LOGO_FILENAME)
 
 # Global Session State System Tracking Initializations
 if "page" not in st.session_state: st.session_state.page = "main"
+if "dark_mode" not in st.session_state:
+    st.session_state.dark_mode = False
+if "app_lang" not in st.session_state:
+    st.session_state.app_lang = "EN"
+    
 if "logged_in" not in st.session_state: st.session_state.logged_in = False
 if "username" not in st.session_state: st.session_state.username = ""
 if "login_otp_dispatched" not in st.session_state: st.session_state.login_otp_dispatched = False
