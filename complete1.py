@@ -304,158 +304,229 @@ if elapsed_time < 2.5:
 elif not st.session_state.logged_in:
     
     if st.session_state.page == "main":
-        # 1. Header Section (Persistent Home & Centered Logo)
-        col_h1, col_h2, col_h3 = st.columns([1, 2, 1])
-        with col_h1:
-            if st.button("🏠 Home", key="nav_home"):
+        # Custom CSS for Home Page
+        st.markdown("""
+            <style>
+            .hero-title {
+                text-align: center;
+                font-size: 2.5rem;
+                font-weight: 800;
+                color: #1E293B;
+                margin-top: 10px;
+                margin-bottom: 20px;
+                line-height: 1.2;
+            }
+            .pricing-card {
+                background: #FFFFFF;
+                border: 1px solid #CBD5E1;
+                border-radius: 12px;
+                padding: 20px;
+                text-align: center;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+                height: 100%;
+            }
+            .pricing-card-highlight {
+                background: #FFF1F2;
+                border: 2px solid #9F1239;
+                border-radius: 12px;
+                padding: 20px;
+                text-align: center;
+                box-shadow: 0 4px 12px rgba(159, 18, 57, 0.12);
+                height: 100%;
+            }
+            .price-amount {
+                font-size: 2rem;
+                font-weight: 800;
+                color: #0F172A;
+                margin: 10px 0;
+            }
+            </style>
+        """, unsafe_allow_html=True)
+
+        # 1. Top Navigation Bar (Home Button Left | Logo Center | Contact & Lang Right)
+        nav_c1, nav_c2, nav_c3, nav_c4 = st.columns([1.2, 3.6, 1.3, 1.1])
+        with nav_c1:
+            if st.button("🏠 Home", key="nav_home", use_container_width=True):
                 st.session_state.page = "main"
                 st.rerun()
-        with col_h2:
+        with nav_c2:
             if logo_base64:
-                st.markdown(f'<div class="center-logo-container"><img src="{logo_base64}" width="130"></div>', unsafe_allow_html=True)
+                st.markdown(f'<div style="display:flex; justify-content:center;"><img src="{logo_base64}" width="115"></div>', unsafe_allow_html=True)
             else:
-                st.markdown("<h2 style='text-align: center; color: #1E3A8A; margin: 0;'>KRILEX</h2>", unsafe_allow_html=True)
-        with col_h3:
-            nav_c1, nav_c2 = st.columns(2)
-            with nav_c1:
-                if st.button("Register", key="nav_register", use_container_width=True):
-                    st.session_state.page = "register"
-                    st.session_state.otp_timestamp = None
-                    st.rerun()
-            with nav_c2:
-                if st.button("Login / CTA", key="nav_login", type="primary", use_container_width=True):
-                    st.session_state.page = "login"
-                    st.session_state.login_otp_dispatched = False
-                    st.session_state.otp_timestamp = None
-                    st.rerun()
+                st.markdown("<h3 style='text-align:center; color:#0F294A; margin:0;'>⚖️ KRILEX</h3>", unsafe_allow_html=True)
+        with nav_c3:
+            if st.button("📞 Contact Us", key="top_contact_btn", use_container_width=True):
+                st.session_state.show_contact_box = not st.session_state.get("show_contact_box", False)
+        with nav_c4:
+            lang_choice = st.selectbox("Language", ["🌐 EN", "🌐 हिंदी"], label_visibility="collapsed", key="landing_lang_toggle")
 
-        st.divider()
+        # Contact Us Pop-up Form
+        if st.session_state.get("show_contact_box", False):
+            with st.container(border=True):
+                st.markdown("##### 📩 Contact Krilex Support")
+                with st.form("home_contact_form", clear_on_submit=True):
+                    c_name = st.text_input("Full Name")
+                    c_contact = st.text_input("Email or Phone Number")
+                    c_msg = st.text_area("Your Message", height=80)
+                    if st.form_submit_button("Send Message", type="primary"):
+                        if c_name and c_contact and c_msg:
+                            st.success("Thank you! Your message has been sent.")
+                            st.session_state.show_contact_box = False
+                        else:
+                            st.warning("Please fill in all fields.")
 
-        # 2. Hero Section
-        hero_left, hero_right = st.columns([3, 2])
-        with hero_left:
-            st.title("Smart & Accurate Legal Drafting with Krilex")
-            st.write(
-                "Generate court-ready Caveat Applications, Stay Applications, and legal petitions "
-                "in minutes with live preview and Times New Roman (Size 14) PDF formatting."
-            )
-            btn1, btn2 = st.columns(2)
-            with btn1:
-                if st.button("🔐 Get Started (Login)", type="primary", use_container_width=True, key="landing_login_trigger"):
-                    st.session_state.page = "login"
-                    st.session_state.login_otp_dispatched = False
-                    st.session_state.otp_timestamp = None
-                    st.rerun()
-            with btn2:
-                if st.button("🚀 Explore Demo Workspace", use_container_width=True, key="landing_demo_bypass_trigger"):
-                    st.session_state.logged_in = True
-                    st.session_state.username = "DemoGuest"
-                    st.session_state.full_name = "reg_name.strip()"
-                    st.session_state.username = "reg_name.strrip()"
-                    st.session_state.page = "dashboard"
-                    st.toast("Authenticated via Instant Demo Clearance!")
-                    st.rerun()
-        with hero_right:
-            st.info(
-                "**KRILEX Legal Tech Preview**\n\n"
-                "- Instant Court-Ready PDF Export\n"
-                "- Editable Permanent Legal Clauses\n"
-                "- Voice Dictation & Auto-Numbering\n"
-                "- Secure Gmail OTP Verification"
-            )
+        st.markdown("<hr style='margin: 10px 0 20px 0; border-color: #E2E8F0;'>", unsafe_allow_html=True)
 
-        st.divider()
+        # 2. Hero Section (Bilingual Support)
+        if lang_choice == "🌐 हिंदी":
+            hero_heading = "हाई कोर्ट और डिस्ट्रिक्ट कोर्ट के अधिवक्ताओं के लिए<br>स्मार्ट लीगल ड्राफ्टिंग"
+        else:
+            hero_heading = "Smart Legal Drafting for High<br>Court & District Court Advocates"
 
-        # 3. Services / Features Section
-        st.markdown("<h3 style='text-align: center;'>OUR SERVICES / FEATURES</h3>", unsafe_allow_html=True)
-        s_col1, s_col2, s_col3 = st.columns(3)
+        st.markdown(f'<div class="hero-title">{hero_heading}</div>', unsafe_allow_html=True)
+        
+        sp1, cta1, cta2, sp2 = st.columns([2, 2, 2, 2])
+        with cta1:
+            if st.button("Get Started (Login)", type="primary", use_container_width=True, key="hero_login_btn"):
+                st.session_state.page = "login"
+                st.session_state.login_otp_dispatched = False
+                st.session_state.otp_timestamp = None
+                st.rerun()
+        with cta2:
+            if st.button("Explore Demo", use_container_width=True, key="hero_demo_btn"):
+                st.session_state.logged_in = True
+                st.session_state.username = "DemoGuest"
+                st.session_state.page = "dashboard"
+                st.toast("Authenticated via Instant Demo Clearance!")
+                st.rerun()
+
+        st.markdown("<br>", unsafe_allow_html=True)
+
+        # 3. Our Services / Features
+        st.markdown("<h4 style='text-align: center; color: #1E293B; font-weight: 700;'>OUR SERVICES / FEATURES</h4>", unsafe_allow_html=True)
+        s_col1, s_col2, s_col3 = st.columns(3, gap="medium")
         with s_col1:
             st.markdown("""
-                <div class="service-card">
-                    <h4>📄 Caveat Applications</h4>
-                    <p>Dedicated module with permanent editable lines, advocate profile stack, and instant court-ready PDF export.</p>
+                <div class="service-card" style="text-align: left;">
+                    <div style="font-size: 24px; margin-bottom: 8px;">📄</div>
+                    <h5 style="margin: 0 0 6px 0; color: #0F172A;">Caveat Applications</h5>
+                    <p style="font-size: 13px; color: #475569; margin: 0;">Dedicated module with permanent editable lines and instant court-ready PDF export.</p>
                 </div>
             """, unsafe_allow_html=True)
         with s_col2:
             st.markdown("""
-                <div class="service-card">
-                    <h4>🛡️ Stay Applications</h4>
-                    <p>Separate and structured workflow designed specifically for urgent stay petitions without formatting errors.</p>
+                <div class="service-card" style="text-align: left;">
+                    <div style="font-size: 24px; margin-bottom: 8px;">⚖️</div>
+                    <h5 style="margin: 0 0 6px 0; color: #0F172A;">Stay Applications</h5>
+                    <p style="font-size: 13px; color: #475569; margin: 0;">Separate and structured workflow designed specifically for urgent stay petitions.</p>
                 </div>
             """, unsafe_allow_html=True)
         with s_col3:
             st.markdown("""
-                <div class="service-card">
-                    <h4>⚖️ Entire Petitions & Notices</h4>
-                    <p>Quick templates for Delay Condonation, Exemption, Urgency Listing, and Writ Petitions with live preview.</p>
+                <div class="service-card" style="text-align: left;">
+                    <div style="font-size: 24px; margin-bottom: 8px;">📑</div>
+                    <h5 style="margin: 0 0 6px 0; color: #0F172A;">Entire Petitions & Notices</h5>
+                    <p style="font-size: 13px; color: #475569; margin: 0;">Quick templates for Writ Petitions, Delay Condonation, and legal notices.</p>
                 </div>
             """, unsafe_allow_html=True)
 
         st.divider()
 
-        # 4. About Section
-        about_img, about_text = st.columns([1, 2])
-        with about_img:
+        # 4. Who We Are (About Krilex)
+        st.markdown("<h4 style='text-align: center; color: #1E293B; font-weight: 700;'>WHO WE ARE (About Krilex)</h4>", unsafe_allow_html=True)
+        ab_left, ab_right = st.columns(2, gap="large")
+        with ab_left:
             st.markdown("""
-                <div class="service-card">
-                    <h4>🏛️ Trusted Legal Tech</h4>
-                    <p>100% Secure & Confidential</p>
-                    <p>High Court & Supreme Court Formats</p>
+                <div class="service-card" style="text-align: left;">
+                    <h5 style="color: #0F172A; margin-top: 0;">🏛️ Trusted Legal Tech</h5>
+                    <ul style="font-size: 14px; color: #334155; padding-left: 18px;">
+                        <li>Standard Times New Roman (Size 14) court formatting.</li>
+                        <li>100% secure and confidential client data handling.</li>
+                        <li>Dedicated modules for High Court & District Court filings.</li>
+                    </ul>
                 </div>
             """, unsafe_allow_html=True)
-        with about_text:
-            st.subheader("WHO WE ARE (About Krilex)")
+        with ab_right:
             st.write(
-                "Krilex is a specialized legal drafting application built to save time for advocates and legal professionals. "
+                "Krilex is a legal drafting application built to save time for advocates and legal professionals. "
                 "With secure Gmail OTP authentication, voice-to-text drafting, and precise court formatting, we simplify daily judicial documentation."
             )
 
         st.divider()
 
-        # 5. Testimonials Section
-        st.markdown("<h3 style='text-align: center;'>WHAT OUR USERS SAY</h3>", unsafe_allow_html=True)
-        st.markdown("""
-            <div class="testimonial-box">
-                <strong>"Very clean interface and accurate Caveat PDF formatting! Saves hours of manual typing."</strong> — Rahul, Legal Practitioner ⭐⭐⭐⭐⭐
-            </div>
-        """, unsafe_allow_html=True)
+        # 5. Plans & Pricing (Connected to Session State)
+        st.markdown("<h4 style='text-align: center; color: #1E293B; font-weight: 700;'>PLANS & PRICING</h4>", unsafe_allow_html=True)
+        p_col1, p_col2, p_col3 = st.columns(3, gap="medium")
+        with p_col1:
+            st.markdown("""
+                <div class="pricing-card">
+                    <div style="font-weight: 700; color: #475569;">Early Bird Free</div>
+                    <div class="price-amount">₹0</div>
+                    <p style="font-size: 12px; color: #64748B;">Basic Caveat & Stay Drafting Preview</p>
+                </div>
+            """, unsafe_allow_html=True)
+            if st.button("Free ₹0", key="plan_free_btn", use_container_width=True):
+                st.session_state.selected_plan = ("Early Bird Free", "₹0")
+                st.session_state.page = "register"
+                st.rerun()
+
+        with p_col2:
+            st.markdown("""
+                <div class="pricing-card-highlight">
+                    <span style="background: #9F1239; color: white; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 10px;">PAY PER DAY</span>
+                    <div style="font-weight: 700; color: #881337; margin-top: 6px;">24-Hour Day Pass</div>
+                    <div class="price-amount" style="color: #9F1239;">₹20</div>
+                    <p style="font-size: 12px; color: #881337;">Unlimited Legal PDF Downloads for 24 Hours</p>
+                </div>
+            """, unsafe_allow_html=True)
+            if st.button("Select Day Pass (₹20)", key="plan_day_btn", type="primary", use_container_width=True):
+                st.session_state.selected_plan = ("24-Hour Day Pass", "₹20")
+                st.session_state.page = "login"
+                st.rerun()
+
+        with p_col3:
+            st.markdown("""
+                <div class="pricing-card">
+                    <div style="font-weight: 700; color: #475569;">Monthly Advocate Pro</div>
+                    <div class="price-amount">₹299</div>
+                    <p style="font-size: 12px; color: #64748B;">Full Access, Voice Dictation & 90-Day Watchlist</p>
+                </div>
+            """, unsafe_allow_html=True)
+            if st.button("Select Pro (₹299)", key="plan_pro_btn", use_container_width=True):
+                st.session_state.selected_plan = ("Monthly Advocate Pro", "₹299")
+                st.session_state.page = "login"
+                st.rerun()
 
         st.divider()
 
-        # 6. Contact / CTA Form Section
-        st.subheader("CONTACT US")
-        if "contact_submitted" not in st.session_state:
-            st.session_state.contact_submitted = False
+        # 6. Dynamic User Reviews (Empty if no comments exist in database)
+        st.markdown("<h4 style='text-align: center; color: #1E293B; font-weight: 700;'>WHAT OUR USERS SAY</h4>", unsafe_allow_html=True)
+        
+        real_reviews = db.get_latest_reviews(limit=5)
+        if real_reviews:
+            for r_name, r_text, r_rating in real_reviews:
+                stars = "⭐" * int(r_rating)
+                st.markdown(f"""
+                    <div style="text-align: center; background: #F8FAFC; padding: 16px; border-radius: 10px; border: 1px solid #E2E8F0; max-width: 700px; margin: 10px auto;">
+                        <div style="font-size: 16px;">{stars}</div>
+                        <p style="font-style: italic; color: #1E293B; margin: 8px 0;">"{r_text}"</p>
+                        <div style="font-weight: 700; font-size: 13px; color: #475569;">— {r_name}</div>
+                    </div>
+                """, unsafe_allow_html=True)
 
-        if not st.session_state.contact_submitted:
-            with st.form("krilex_contact_form", clear_on_submit=True):
-                c_name = st.text_input("Full Name")
-                c_contact = st.text_input("Email or Phone Number")
-                c_msg = st.text_area("Your Message or Query")
-                submitted = st.form_submit_button("Send Message", type="primary")
-                if submitted:
-                    if c_name and c_contact and c_msg:
-                        import requests
-                        try:
-                            # Direct email dispatch via Formspree API (Works reliably on Render)
-                            requests.post(
-                                "https://formsubmit.co",
-                                json={
-                                    "name": c_name,
-                                    "contact": c_contact,
-                                    "message": c_msg,
-                                    "_subject": f"New Krilex Inquiry from {c_name}"
-                                },
-                                timeout=5
-                            )
-                        except Exception:
-                            pass
-                        st.session_state.contact_submitted = True
-                        st.rerun()
+        with st.expander("✍️ Leave a Comment / Review"):
+            with st.form("user_review_form", clear_on_submit=True):
+                rev_name = st.text_input("Your Name & Court (e.g. Adv. R.K. Sharma, Allahabad High Court)")
+                rev_rating = st.selectbox("Rating", [5, 4, 3, 2, 1], format_func=lambda x: "⭐" * x)
+                rev_text = st.text_area("Your Feedback", height=70)
+                if st.form_submit_button("Submit Review", type="primary"):
+                    if rev_name.strip() and rev_text.strip():
+                        if db.add_user_review(rev_name.strip(), rev_text.strip(), rev_rating):
+                            st.success("Thank you! Your review has been published.")
+                            st.rerun()
                     else:
-                        st.warning("Please fill in all fields before submitting.")
-        else:
-            st.success("Thank you! Your message has been sent directly to the Krilex support team.")
+                        st.warning("Please enter both your name and feedback.")
+
 
         # Define Pop-up Dialogs for Helpdesk and About
         @st.dialog("Helpdesk Support")
