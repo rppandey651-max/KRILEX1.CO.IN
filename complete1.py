@@ -304,63 +304,103 @@ if elapsed_time < 2.5:
 elif not st.session_state.logged_in:
     
     if st.session_state.page == "main":
-        # Custom CSS for Home Page
         st.markdown("""
             <style>
-            .hero-title {
+            .block-container {
+                max-width: 1050px !important;
+                padding-top: 1.5rem !important;
+            }
+            .hero-main-title {
                 text-align: center;
-                font-size: 2.5rem;
+                font-size: 2.7rem;
                 font-weight: 800;
                 color: #1E293B;
-                margin-top: 10px;
-                margin-bottom: 20px;
+                margin: 25px 0 22px 0;
                 line-height: 1.2;
+                letter-spacing: -0.5px;
             }
-            .pricing-card {
+            .section-heading {
+                text-align: center;
+                font-size: 1.15rem;
+                font-weight: 800;
+                color: #1E293B;
+                letter-spacing: 0.8px;
+                margin: 30px 0 18px 0;
+                text-transform: uppercase;
+            }
+            .feature-box {
+                background: #FFFFFF;
+                border: 1px solid #E2E8F0;
+                border-radius: 12px;
+                padding: 20px;
+                box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+                height: 100%;
+                transition: transform 0.2s;
+            }
+            .feature-box:hover {
+                transform: translateY(-3px);
+                border-color: #CBD5E1;
+            }
+            .about-left-box {
+                background: #F8FAFC;
+                border: 1px solid #E2E8F0;
+                border-radius: 12px;
+                padding: 22px;
+                height: 100%;
+            }
+            .plan-box {
                 background: #FFFFFF;
                 border: 1px solid #CBD5E1;
-                border-radius: 12px;
-                padding: 20px;
+                border-radius: 14px;
+                padding: 22px 16px;
                 text-align: center;
-                box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-                height: 100%;
+                box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+                margin-bottom: 10px;
             }
-            .pricing-card-highlight {
+            .plan-box-popular {
                 background: #FFF1F2;
                 border: 2px solid #9F1239;
-                border-radius: 12px;
-                padding: 20px;
+                border-radius: 14px;
+                padding: 22px 16px;
                 text-align: center;
-                box-shadow: 0 4px 12px rgba(159, 18, 57, 0.12);
-                height: 100%;
+                box-shadow: 0 6px 16px rgba(159, 18, 57, 0.14);
+                margin-bottom: 10px;
             }
-            .price-amount {
-                font-size: 2rem;
+            .plan-price {
+                font-size: 2.2rem;
                 font-weight: 800;
                 color: #0F172A;
-                margin: 10px 0;
+                margin: 8px 0;
+            }
+            /* Custom Hero Primary Button (Maroon/Crimson like Mockup) */
+            div.stButton > button[kind="primary"] {
+                background-color: #881337 !important;
+                border-color: #881337 !important;
+                color: #FFFFFF !important;
+                font-weight: 600 !important;
+                border-radius: 8px !important;
+            }
+            div.stButton > button[kind="primary"]:hover {
+                background-color: #9F1239 !important;
+                border-color: #9F1239 !important;
             }
             </style>
         """, unsafe_allow_html=True)
 
-        # 1. Top Navigation Bar (Home Button Left | Logo Center | Contact & Lang Right)
-        nav_c1, nav_c2, nav_c3, nav_c4 = st.columns([1.2, 3.6, 1.3, 1.1])
-        with nav_c1:
-            if st.button("🏠 Home", key="nav_home", use_container_width=True):
-                st.session_state.page = "main"
-                st.rerun()
-        with nav_c2:
+        # 1. Top Header (Logo Left | Contact Us & Language Toggle Right)
+        h_col1, h_col2, h_col3, h_col4 = st.columns([2.2, 4.2, 1.4, 1.2])
+        with h_col1:
             if logo_base64:
-                st.markdown(f'<div style="display:flex; justify-content:center;"><img src="{logo_base64}" width="115"></div>', unsafe_allow_html=True)
+                st.markdown(f'<div style="display:flex; align-items:center;"><img src="{logo_base64}" width="125"></div>', unsafe_allow_html=True)
             else:
-                st.markdown("<h3 style='text-align:center; color:#0F294A; margin:0;'>⚖️ KRILEX</h3>", unsafe_allow_html=True)
-        with nav_c3:
-            if st.button("📞 Contact Us", key="top_contact_btn", use_container_width=True):
+                st.markdown("<h3 style='color:#0F294A; margin:0; font-weight:800;'>⚖️ KRILEX</h3>", unsafe_allow_html=True)
+        with h_col3:
+            if st.button("Contact Us", key="top_contact_btn", use_container_width=True):
                 st.session_state.show_contact_box = not st.session_state.get("show_contact_box", False)
-        with nav_c4:
-            lang_choice = st.selectbox("Language", ["🌐 EN", "🌐 हिंदी"], label_visibility="collapsed", key="landing_lang_toggle")
+        with h_col4:
+            lang_choice = st.selectbox("Lang", ["EN | हिं", "हिं | EN"], label_visibility="collapsed", key="landing_lang_toggle")
 
-        # Contact Us Pop-up Form
+        # Contact Us Expandable Box
         if st.session_state.get("show_contact_box", False):
             with st.container(border=True):
                 st.markdown("##### 📩 Contact Krilex Support")
@@ -375,24 +415,22 @@ elif not st.session_state.logged_in:
                         else:
                             st.warning("Please fill in all fields.")
 
-        st.markdown("<hr style='margin: 10px 0 20px 0; border-color: #E2E8F0;'>", unsafe_allow_html=True)
-
-        # 2. Hero Section (Bilingual Support)
-        if lang_choice == "🌐 हिंदी":
-            hero_heading = "हाई कोर्ट और डिस्ट्रिक्ट कोर्ट के अधिवक्ताओं के लिए<br>स्मार्ट लीगल ड्राफ्टिंग"
+        # 2. Hero Section
+        if lang_choice == "हिं | EN":
+            hero_txt = "हाई कोर्ट और डिस्ट्रिक्ट कोर्ट के अधिवक्ताओं के लिए<br>स्मार्ट लीगल ड्राफ्टिंग"
         else:
-            hero_heading = "Smart Legal Drafting for High<br>Court & District Court Advocates"
+            hero_txt = "Smart Legal Drafting for High<br>Court & District Court Advocates"
 
-        st.markdown(f'<div class="hero-title">{hero_heading}</div>', unsafe_allow_html=True)
-        
-        sp1, cta1, cta2, sp2 = st.columns([2, 2, 2, 2])
-        with cta1:
+        st.markdown(f'<div class="hero-main-title">{hero_txt}</div>', unsafe_allow_html=True)
+
+        sp_l, b_col1, b_col2, sp_r = st.columns([2.3, 1.8, 1.6, 2.3])
+        with b_col1:
             if st.button("Get Started (Login)", type="primary", use_container_width=True, key="hero_login_btn"):
                 st.session_state.page = "login"
                 st.session_state.login_otp_dispatched = False
                 st.session_state.otp_timestamp = None
                 st.rerun()
-        with cta2:
+        with b_col2:
             if st.button("Explore Demo", use_container_width=True, key="hero_demo_btn"):
                 st.session_state.logged_in = True
                 st.session_state.username = "DemoGuest"
@@ -400,132 +438,132 @@ elif not st.session_state.logged_in:
                 st.toast("Authenticated via Instant Demo Clearance!")
                 st.rerun()
 
-        st.markdown("<br>", unsafe_allow_html=True)
-
         # 3. Our Services / Features
-        st.markdown("<h4 style='text-align: center; color: #1E293B; font-weight: 700;'>OUR SERVICES / FEATURES</h4>", unsafe_allow_html=True)
-        s_col1, s_col2, s_col3 = st.columns(3, gap="medium")
-        with s_col1:
+        st.markdown('<div class="section-heading">OUR SERVICES / FEATURES</div>', unsafe_allow_html=True)
+        f1, f2, f3 = st.columns(3, gap="medium")
+        with f1:
             st.markdown("""
-                <div class="service-card" style="text-align: left;">
-                    <div style="font-size: 24px; margin-bottom: 8px;">📄</div>
-                    <h5 style="margin: 0 0 6px 0; color: #0F172A;">Caveat Applications</h5>
-                    <p style="font-size: 13px; color: #475569; margin: 0;">Dedicated module with permanent editable lines and instant court-ready PDF export.</p>
+                <div class="feature-box">
+                    <div style="font-size: 26px; margin-bottom: 10px;">📄</div>
+                    <div style="font-weight: 700; font-size: 16px; color: #0F172A; margin-bottom: 6px;">Caveat Applications</div>
+                    <div style="font-size: 13px; color: #475569; line-height: 1.5;">Dedicated module with permanent editable lines and instant court-ready PDF export.</div>
                 </div>
             """, unsafe_allow_html=True)
-        with s_col2:
+        with f2:
             st.markdown("""
-                <div class="service-card" style="text-align: left;">
-                    <div style="font-size: 24px; margin-bottom: 8px;">⚖️</div>
-                    <h5 style="margin: 0 0 6px 0; color: #0F172A;">Stay Applications</h5>
-                    <p style="font-size: 13px; color: #475569; margin: 0;">Separate and structured workflow designed specifically for urgent stay petitions.</p>
+                <div class="feature-box">
+                    <div style="font-size: 26px; margin-bottom: 10px;">⚖️</div>
+                    <div style="font-weight: 700; font-size: 16px; color: #0F172A; margin-bottom: 6px;">Stay Applications</div>
+                    <div style="font-size: 13px; color: #475569; line-height: 1.5;">Separate and structured workflow designed specifically for urgent stay petitions.</div>
                 </div>
             """, unsafe_allow_html=True)
-        with s_col3:
+        with f3:
             st.markdown("""
-                <div class="service-card" style="text-align: left;">
-                    <div style="font-size: 24px; margin-bottom: 8px;">📑</div>
-                    <h5 style="margin: 0 0 6px 0; color: #0F172A;">Entire Petitions & Notices</h5>
-                    <p style="font-size: 13px; color: #475569; margin: 0;">Quick templates for Writ Petitions, Delay Condonation, and legal notices.</p>
+                <div class="feature-box">
+                    <div style="font-size: 26px; margin-bottom: 10px;">📑</div>
+                    <div style="font-weight: 700; font-size: 16px; color: #0F172A; margin-bottom: 6px;">Entire Petitions & Notices</div>
+                    <div style="font-size: 13px; color: #475569; line-height: 1.5;">Quick templates for Writ Petitions, Delay Condonation, and legal notices.</div>
                 </div>
             """, unsafe_allow_html=True)
 
-        st.divider()
+        st.markdown("<hr style='margin: 35px 0 10px 0; border-color: #E2E8F0;'>", unsafe_allow_html=True)
 
         # 4. Who We Are (About Krilex)
-        st.markdown("<h4 style='text-align: center; color: #1E293B; font-weight: 700;'>WHO WE ARE (About Krilex)</h4>", unsafe_allow_html=True)
-        ab_left, ab_right = st.columns(2, gap="large")
-        with ab_left:
+        st.markdown('<div class="section-heading">WHO WE ARE (About Krilex)</div>', unsafe_allow_html=True)
+        ab1, ab2 = st.columns(2, gap="large")
+        with ab1:
             st.markdown("""
-                <div class="service-card" style="text-align: left;">
-                    <h5 style="color: #0F172A; margin-top: 0;">🏛️ Trusted Legal Tech</h5>
-                    <ul style="font-size: 14px; color: #334155; padding-left: 18px;">
+                <div class="about-left-box">
+                    <div style="font-weight: 700; font-size: 16px; color: #0F172A; margin-bottom: 10px;">🏛️ Trusted Legal Tech</div>
+                    <ul style="font-size: 14px; color: #334155; line-height: 1.7; padding-left: 18px; margin: 0;">
                         <li>Standard Times New Roman (Size 14) court formatting.</li>
                         <li>100% secure and confidential client data handling.</li>
                         <li>Dedicated modules for High Court & District Court filings.</li>
                     </ul>
                 </div>
             """, unsafe_allow_html=True)
-        with ab_right:
-            st.write(
-                "Krilex is a legal drafting application built to save time for advocates and legal professionals. "
-                "With secure Gmail OTP authentication, voice-to-text drafting, and precise court formatting, we simplify daily judicial documentation."
-            )
-
-        st.divider()
-
-        # 5. Plans & Pricing (Connected to Session State)
-        st.markdown("<h4 style='text-align: center; color: #1E293B; font-weight: 700;'>PLANS & PRICING</h4>", unsafe_allow_html=True)
-        p_col1, p_col2, p_col3 = st.columns(3, gap="medium")
-        with p_col1:
+        with ab2:
             st.markdown("""
-                <div class="pricing-card">
-                    <div style="font-weight: 700; color: #475569;">Early Bird Free</div>
-                    <div class="price-amount">₹0</div>
-                    <p style="font-size: 12px; color: #64748B;">Basic Caveat & Stay Drafting Preview</p>
+                <div style="font-size: 15px; color: #334155; line-height: 1.7; padding-top: 8px;">
+                    <strong>Krilex</strong> is a specialized legal drafting application built to save valuable time for advocates and legal professionals.<br><br>
+                    With secure Gmail OTP authentication, voice-to-text paragraph dictation, and precise court formatting, we simplify daily judicial documentation.
+                </div>
+            """, unsafe_allow_html=True)
+
+        st.markdown("<hr style='margin: 35px 0 10px 0; border-color: #E2E8F0;'>", unsafe_allow_html=True)
+
+        # 5. Plans & Pricing
+        st.markdown('<div class="section-heading">PLANS & PRICING</div>', unsafe_allow_html=True)
+        p1, p2, p3 = st.columns(3, gap="medium")
+        with p1:
+            st.markdown("""
+                <div class="plan-box">
+                    <div style="font-weight: 700; color: #475569; font-size: 15px;">Early Bird Free</div>
+                    <div class="plan-price">₹0</div>
+                    <div style="font-size: 12px; color: #64748B;">Basic Caveat & Stay Drafting Preview</div>
                 </div>
             """, unsafe_allow_html=True)
             if st.button("Free ₹0", key="plan_free_btn", use_container_width=True):
-                st.session_state.selected_plan = ("Early Bird Free", "₹0")
                 st.session_state.page = "register"
                 st.rerun()
 
-        with p_col2:
+        with p2:
             st.markdown("""
-                <div class="pricing-card-highlight">
-                    <span style="background: #9F1239; color: white; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 10px;">PAY PER DAY</span>
-                    <div style="font-weight: 700; color: #881337; margin-top: 6px;">24-Hour Day Pass</div>
-                    <div class="price-amount" style="color: #9F1239;">₹20</div>
-                    <p style="font-size: 12px; color: #881337;">Unlimited Legal PDF Downloads for 24 Hours</p>
+                <div class="plan-box-popular">
+                    <span style="background: #881337; color: white; font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 12px;">PAY PER DAY</span>
+                    <div style="font-weight: 700; color: #881337; font-size: 15px; margin-top: 8px;">24-Hour Day Pass</div>
+                    <div class="plan-price" style="color: #881337;">₹20</div>
+                    <div style="font-size: 12px; color: #881337;">Unlimited Legal PDF Downloads for 24 Hours</div>
                 </div>
             """, unsafe_allow_html=True)
-            if st.button("Select Day Pass (₹20)", key="plan_day_btn", type="primary", use_container_width=True):
-                st.session_state.selected_plan = ("24-Hour Day Pass", "₹20")
+            if st.button("Pricing Now", key="plan_day_btn", type="primary", use_container_width=True):
                 st.session_state.page = "login"
                 st.rerun()
 
-        with p_col3:
+        with p3:
             st.markdown("""
-                <div class="pricing-card">
-                    <div style="font-weight: 700; color: #475569;">Monthly Advocate Pro</div>
-                    <div class="price-amount">₹299</div>
-                    <p style="font-size: 12px; color: #64748B;">Full Access, Voice Dictation & 90-Day Watchlist</p>
+                <div class="plan-box">
+                    <div style="font-weight: 700; color: #475569; font-size: 15px;">Monthly Advocate Pro</div>
+                    <div class="plan-price">₹299</div>
+                    <div style="font-size: 12px; color: #64748B;">Full Access, Voice Dictation & 90-Day Watchlist</div>
                 </div>
             """, unsafe_allow_html=True)
-            if st.button("Select Pro (₹299)", key="plan_pro_btn", use_container_width=True):
-                st.session_state.selected_plan = ("Monthly Advocate Pro", "₹299")
+            if st.button("Pricing Pro", key="plan_pro_btn", use_container_width=True):
                 st.session_state.page = "login"
                 st.rerun()
 
-        st.divider()
+        st.markdown("<hr style='margin: 35px 0 10px 0; border-color: #E2E8F0;'>", unsafe_allow_html=True)
 
         # 6. Dynamic User Reviews (Empty if no comments exist in database)
-        st.markdown("<h4 style='text-align: center; color: #1E293B; font-weight: 700;'>WHAT OUR USERS SAY</h4>", unsafe_allow_html=True)
+        st.markdown('<div class="section-heading">WHAT OUR USERS SAY</div>', unsafe_allow_html=True)
         
         real_reviews = db.get_latest_reviews(limit=5)
         if real_reviews:
             for r_name, r_text, r_rating in real_reviews:
                 stars = "⭐" * int(r_rating)
                 st.markdown(f"""
-                    <div style="text-align: center; background: #F8FAFC; padding: 16px; border-radius: 10px; border: 1px solid #E2E8F0; max-width: 700px; margin: 10px auto;">
+                    <div style="text-align: center; background: #F8FAFC; padding: 16px; border-radius: 10px; border: 1px solid #E2E8F0; max-width: 680px; margin: 10px auto;">
                         <div style="font-size: 16px;">{stars}</div>
                         <p style="font-style: italic; color: #1E293B; margin: 8px 0;">"{r_text}"</p>
                         <div style="font-weight: 700; font-size: 13px; color: #475569;">— {r_name}</div>
                     </div>
                 """, unsafe_allow_html=True)
 
-        with st.expander("✍️ Leave a Comment / Review"):
-            with st.form("user_review_form", clear_on_submit=True):
-                rev_name = st.text_input("Your Name & Court (e.g. Adv. R.K. Sharma, Allahabad High Court)")
-                rev_rating = st.selectbox("Rating", [5, 4, 3, 2, 1], format_func=lambda x: "⭐" * x)
-                rev_text = st.text_area("Your Feedback", height=70)
-                if st.form_submit_button("Submit Review", type="primary"):
-                    if rev_name.strip() and rev_text.strip():
-                        if db.add_user_review(rev_name.strip(), rev_text.strip(), rev_rating):
-                            st.success("Thank you! Your review has been published.")
-                            st.rerun()
-                    else:
-                        st.warning("Please enter both your name and feedback.")
+        sp_rev1, rev_mid, sp_rev2 = st.columns([2, 3, 2])
+        with rev_mid:
+            with st.expander("✍️ Leave a Comment / Review"):
+                with st.form("user_review_form", clear_on_submit=True):
+                    rev_name = st.text_input("Your Name & Court")
+                    rev_rating = st.selectbox("Rating", [5, 4, 3, 2, 1], format_func=lambda x: "⭐" * x)
+                    rev_text = st.text_area("Your Feedback", height=70)
+                    if st.form_submit_button("Submit Review", type="primary", use_container_width=True):
+                        if rev_name.strip() and rev_text.strip():
+                            if db.add_user_review(rev_name.strip(), rev_text.strip(), rev_rating):
+                                st.success("Thank you! Your review has been published.")
+                                st.rerun()
+                        else:
+                            st.warning("Please enter both your name and feedback.")
+
 
 
         # Define Pop-up Dialogs for Helpdesk and About
