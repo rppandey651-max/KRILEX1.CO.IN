@@ -11,7 +11,16 @@ import random
 # =======================================================
 
 # 1. Page Configuration and Theme Override (Light Mode Setup)
-st.set_page_config(page_title="KRILEX Legal Tech Innovation", layout="wide")
+import glob
+logo_files = glob.glob("photo_6244332980792922580_y.*")
+custom_tab_icon = logo_files[0] if logo_files else "⚖️"
+
+st.set_page_config(
+    page_title="KRILEX Legal Tech Innovation",
+    page_icon=custom_tab_icon,
+    layout="wide"
+)
+
 
 # CSS to force Light Mode and Hide Header Elements
 st.markdown("""
