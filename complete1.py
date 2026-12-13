@@ -1326,6 +1326,86 @@ else:
                         st.rerun()
 
             st.markdown("<br>", unsafe_allow_html=True)
+            # --- IMAGE TO TYPED COPY (OCR SCANNER) ---
+            with st.container(border=True):
+                st.markdown("#### 📸 Image to Typed Copy (Scan Order / FIR / Hand-Written Note)")
+                st.caption("Upload any clear photo of a court order, FIR, or handwritten note to convert it into editable, copy-ready text.")
+
+                ocr_col1, ocr_col2 = st.columns([1.2, 1.8], gap="medium")
+
+                with ocr_col1:
+                    uploaded_doc_img = st.file_uploader(
+                        "Upload Image (JPG, PNG, JPEG)",
+                        type=["jpg", "jpeg", "png"],
+                        key="dash_ocr_uploader"
+                    )
+                    ocr_lang = st.radio(
+                        "Document Language",
+                        options=["English", "Hindi + English"],
+                        horizontal=True,
+                        key="dash_ocr_lang"
+                    )
+                    extract_btn = st.button("✨ Extract Typed Text", type="primary", use_container_width=True, key="dash_ocr_btn")
+
+                    if uploaded_doc_img is not None:
+                        st.image(uploaded_doc_img, caption="Uploaded Document Preview", use_container_width=True)
+
+                with ocr_col2:
+                    if "extracted_ocr_text" not in st.session_state:
+                        st.session_state.extracted_ocr_text = ""
+
+                    if extract_btn:
+                        if uploaded_doc_img is None:
+                            st.warning("⚠️ Please upload an image first.")
+                        else:
+                            with st.spinner("Reading text from image... Please wait..."):
+                                try:
+                                    import easyocr
+                                    import numpy as np
+                                    from PIL import Image
+
+                                    @st.cache_resource
+                                    def get_ocr_reader(lang_choice):
+                                        langs = ['hi', 'en'] if lang_choice == "Hindi + English" else ['en']
+                                        return easyocr.Reader(langs, gpu=False)
+
+                                    img = Image.open(uploaded_doc_img).convert("RGB")
+                                    img_np = np.array(img)
+                                    reader = get_ocr_reader(ocr_lang)
+                                    results = reader.readtext(img_np, detail=0, paragraph=True)
+                                    st.session_state.extracted_ocr_text = "\n\n".join(results)
+                                    st.success("✅ Text extracted successfully!")
+                                except Exception as ocr_err:
+                                    st.error(f"⚠️ OCR Error: {ocr_err}")
+
+                    typed_output = st.text_area(
+                        "Typed & Copy-Ready Text (Edit or Copy below):",
+                        value=st.session_state.extracted_ocr_text,
+                        height=220,
+                        placeholder="Extracted text will appear here...",
+                        key="dash_ocr_output_area"
+                    )
+                    st.session_state.extracted_ocr_text = typed_output
+
+                    if typed_output.strip():
+                        act_ocr1, act_ocr2 = st.columns(2)
+                        with act_ocr1:
+                            if st.button("📋 Send Text to Caveat Grounds", use_container_width=True, key="send_ocr_to_caveat"):
+                                current_p = st.session_state.get("persist_additional_paras", "")
+                                st.session_state.persist_additional_paras = (current_p + "\n\n" + typed_output).strip()
+                                st.session_state.active_app_tile = "Caveat Application"
+                                st.session_state.canvas_sub_page = "editor"
+                                st.rerun()
+                        with act_ocr2:
+                            st.download_button(
+                                label="📥 Download as .TXT",
+                                data=typed_output,
+                                file_name="typed_legal_copy.txt",
+                                mime="text/plain",
+                                use_container_width=True
+                            )
+
+            st.markdown("<br>", unsafe_allow_html=True)
 
             # 4. 90-Day Caveat Watchlist Table
             with st.container(border=True):
