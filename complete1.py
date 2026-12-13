@@ -421,6 +421,8 @@ elif not st.session_state.logged_in:
             </style>
         """, unsafe_allow_html=True)
 
+        is_hi = (st.session_state.app_lang == "HI")
+
         # 1. Top Header (Logo Left | Contact Us | Dark/Light Switch | Non-Editable EN / हिं Buttons)
         h_col1, h_col2, h_col3, h_col4, h_col5, h_col6 = st.columns([2.4, 2.6, 1.4, 1.1, 0.75, 0.75])
         
@@ -431,71 +433,75 @@ elif not st.session_state.logged_in:
                 st.markdown(f"<h3 style='color:{text_main}; margin:0; font-weight:800;'>⚖️ KRILEX</h3>", unsafe_allow_html=True)
         
         with h_col3:
-            if st.button("Contact Us", key="top_contact_btn", use_container_width=True):
+            contact_btn_lbl = "संपर्क करें" if is_hi else "Contact Us"
+            if st.button(contact_btn_lbl, key="top_contact_btn", use_container_width=True):
                 st.session_state.show_contact_box = not st.session_state.get("show_contact_box", False)
         
-        # Dark / Light Mode Toggle Button (Image ki tarah Moon/Sun icon ke saath)
         with h_col4:
-            mode_label = "☀️ Light" if st.session_state.dark_mode else "🌙 Dark"
+            if is_hi:
+                mode_label = "☀️ लाइट" if st.session_state.dark_mode else "🌙 डार्क"
+            else:
+                mode_label = "☀️ Light" if st.session_state.dark_mode else "🌙 Dark"
             if st.button(mode_label, key="theme_toggle_btn", use_container_width=True):
                 st.session_state.dark_mode = not st.session_state.dark_mode
                 st.rerun()
 
-        # Non-Editable EN & हिं Buttons (Koi typing/dropdown box nahi)
         with h_col5:
-            if st.button("EN", key="btn_lang_en", type="primary" if st.session_state.app_lang == "EN" else "secondary", use_container_width=True):
+            if st.button("EN", key="btn_lang_en", type="primary" if not is_hi else "secondary", use_container_width=True):
                 st.session_state.app_lang = "EN"
                 st.rerun()
         with h_col6:
-            if st.button("हिं", key="btn_lang_hi", type="primary" if st.session_state.app_lang == "HI" else "secondary", use_container_width=True):
+            if st.button("हिं", key="btn_lang_hi", type="primary" if is_hi else "secondary", use_container_width=True):
                 st.session_state.app_lang = "HI"
                 st.rerun()
 
         # Contact Us Expandable Box
         if st.session_state.get("show_contact_box", False):
             with st.container(border=True):
-                st.markdown("##### 📩 Contact Krilex Support")
+                st.markdown("##### 📩 क्रिलेक्स सहायता केंद्र (Contact Support)" if is_hi else "##### 📩 Contact Krilex Support")
                 with st.form("home_contact_form", clear_on_submit=True):
-                    c_name = st.text_input("Full Name")
-                    c_contact = st.text_input("Email or Phone Number")
-                    c_msg = st.text_area("Your Message", height=80)
+                    c_name = st.text_input("पूरा नाम" if is_hi else "Full Name")
+                    c_contact = st.text_input("ईमेल या फ़ोन नंबर" if is_hi else "Email or Phone Number")
+                    c_msg = st.text_area("आपका संदेश" if is_hi else "Your Message", height=80)
                     
                     btn_c1, btn_c2 = st.columns(2)
                     with btn_c1:
-                        submit_contact = st.form_submit_button("Send Message", type="primary", use_container_width=True)
+                        submit_contact = st.form_submit_button("संदेश भेजें" if is_hi else "Send Message", type="primary", use_container_width=True)
                     with btn_c2:
-                        cancel_contact = st.form_submit_button("Cancel", use_container_width=True)
+                        cancel_contact = st.form_submit_button("रद्द करें" if is_hi else "Cancel", use_container_width=True)
 
                     if submit_contact:
                         if c_name and c_contact and c_msg:
-                            st.success("Thank you! Your message has been sent.")
+                            st.success("धन्यवाद! आपका संदेश भेज दिया गया है।" if is_hi else "Thank you! Your message has been sent.")
                             st.session_state.show_contact_box = False
                             st.rerun()
                         else:
-                            st.warning("Please fill in all fields.")
+                            st.warning("कृपया सभी फ़ील्ड भरें।" if is_hi else "Please fill in all fields.")
                     elif cancel_contact:
                         st.session_state.show_contact_box = False
                         st.rerun()
 
-
-        # 2. Hero Section (Non-Editable Language State ke hisaab se text)
-        if st.session_state.app_lang == "HI":
+        # 2. Hero Section
+        if is_hi:
             hero_txt = "हाई कोर्ट और डिस्ट्रिक्ट कोर्ट के अधिवक्ताओं के लिए<br>स्मार्ट लीगल ड्राफ्टिंग"
+            login_btn_lbl = "शुरू करें (लॉगिन)"
+            demo_btn_lbl = "डेमो देखें"
         else:
             hero_txt = "Smart Legal Drafting for High<br>Court & District Court Advocates"
+            login_btn_lbl = "Get Started (Login)"
+            demo_btn_lbl = "Explore Demo"
 
         st.markdown(f'<div class="hero-main-title">{hero_txt}</div>', unsafe_allow_html=True)
 
-
         sp_l, b_col1, b_col2, sp_r = st.columns([2.3, 1.8, 1.6, 2.3])
         with b_col1:
-            if st.button("Get Started (Login)", type="primary", use_container_width=True, key="hero_login_btn"):
+            if st.button(login_btn_lbl, type="primary", use_container_width=True, key="hero_login_btn"):
                 st.session_state.page = "login"
                 st.session_state.login_otp_dispatched = False
                 st.session_state.otp_timestamp = None
                 st.rerun()
         with b_col2:
-            if st.button("Explore Demo", use_container_width=True, key="hero_demo_btn"):
+            if st.button(demo_btn_lbl, use_container_width=True, key="hero_demo_btn"):
                 st.session_state.logged_in = True
                 st.session_state.username = "DemoGuest"
                 st.session_state.page = "dashboard"
@@ -503,34 +509,41 @@ elif not st.session_state.logged_in:
                 st.rerun()
 
         # 3. Our Services / Features
-        st.markdown('<div class="section-heading">OUR SERVICES / FEATURES</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="section-heading">{"हमारी सेवाएं / विशेषताएं" if is_hi else "OUR SERVICES / FEATURES"}</div>', unsafe_allow_html=True)
         f1, f2, f3 = st.columns(3, gap="medium")
         with f1:
+            s1_title = "कैविएट प्रार्थना पत्र (Caveat)" if is_hi else "Caveat Applications"
+            s1_desc = "स्थायी संपादन योग्य लाइनों और तत्काल कोर्ट-रेडी पीडीएफ एक्सपोर्ट के साथ समर्पित मॉड्यूल।" if is_hi else "Dedicated module with permanent editable lines and instant court-ready PDF export."
             st.markdown(f"""
                 <div class="feature-box">
                     <div style="font-size: 26px; margin-bottom: 10px;">📄</div>
-                    <div style="font-weight: 700; font-size: 16px; color: {text_main}; margin-bottom: 6px;">Caveat Applications</div>
-                    <div style="font-size: 13px; color: {text_sub}; line-height: 1.5;">Dedicated module with permanent editable lines and instant court-ready PDF export.</div>
+                    <div style="font-weight: 700; font-size: 16px; color: {text_main}; margin-bottom: 6px;">{s1_title}</div>
+                    <div style="font-size: 13px; color: {text_sub}; line-height: 1.5;">{s1_desc}</div>
                 </div>
             """, unsafe_allow_html=True)
         with f2:
+            s2_title = "स्थगन प्रार्थना पत्र (Stay)" if is_hi else "Stay Applications"
+            s2_desc = "अत्यावश्यक स्थगन याचिकाओं (Stay Petitions) के लिए विशेष रूप से डिज़ाइन किया गया व्यवस्थित वर्कफ़्लो।" if is_hi else "Separate and structured workflow designed specifically for urgent stay petitions."
             st.markdown(f"""
                 <div class="feature-box">
                     <div style="font-size: 26px; margin-bottom: 10px;">⚖️</div>
-                    <div style="font-weight: 700; font-size: 16px; color: {text_main}; margin-bottom: 6px;">Stay Applications</div>
-                    <div style="font-size: 13px; color: {text_sub}; line-height: 1.5;">Separate and structured workflow designed specifically for urgent stay petitions.</div>
+                    <div style="font-weight: 700; font-size: 16px; color: {text_main}; margin-bottom: 6px;">{s2_title}</div>
+                    <div style="font-size: 13px; color: {text_sub}; line-height: 1.5;">{s2_desc}</div>
                 </div>
             """, unsafe_allow_html=True)
         with f3:
+            s3_title = "संपूर्ण याचिकाएं और नोटिस" if is_hi else "Entire Petitions & Notices"
+            s3_desc = "रिट याचिकाओं, विलंब माफी (Delay Condonation) और कानूनी नोटिस के लिए त्वरित टेम्पलेट्स।" if is_hi else "Quick templates for Writ Petitions, Delay Condonation, and legal notices."
             st.markdown(f"""
                 <div class="feature-box">
                     <div style="font-size: 26px; margin-bottom: 10px;">📑</div>
-                    <div style="font-weight: 700; font-size: 16px; color: {text_main}; margin-bottom: 6px;">Entire Petitions & Notices</div>
-                    <div style="font-size: 13px; color: {text_sub}; line-height: 1.5;">Quick templates for Writ Petitions, Delay Condonation, and legal notices.</div>
+                    <div style="font-weight: 700; font-size: 16px; color: {text_main}; margin-bottom: 6px;">{s3_title}</div>
+                    <div style="font-size: 13px; color: {text_sub}; line-height: 1.5;">{s3_desc}</div>
                 </div>
             """, unsafe_allow_html=True)
 
         st.markdown(f"<hr style='margin: 35px 0 10px 0; border-color: {border_col};'>", unsafe_allow_html=True)
+
 
         # 4. Who We Are (About Krilex)
         st.markdown('<div class="section-heading">WHO WE ARE (About Krilex)</div>', unsafe_allow_html=True)
@@ -602,41 +615,131 @@ elif not st.session_state.logged_in:
         # 6. Dynamic User Reviews (Empty if no comments exist in database)
         st.markdown('<div class="section-heading">WHAT OUR USERS SAY</div>', unsafe_allow_html=True)
         
+        # 4. Who We Are (About Krilex)
+        st.markdown(f'<div class="section-heading">{"हमारे बारे में (Krilex)" if is_hi else "WHO WE ARE (About Krilex)"}</div>', unsafe_allow_html=True)
+        ab1, ab2 = st.columns(2, gap="large")
+        with ab1:
+            ab_title = "🏛️ विश्वसनीय लीगल टेक" if is_hi else "🏛️ Trusted Legal Tech"
+            ab_li1 = "मानक Times New Roman (साइज 14) कोर्ट फ़ॉर्मेटिंग।" if is_hi else "Standard Times New Roman (Size 14) court formatting."
+            ab_li2 = "100% सुरक्षित और गोपनीय क्लाइंट डेटा प्रबंधन।" if is_hi else "100% secure and confidential client data handling."
+            ab_li3 = "हाई कोर्ट और डिस्ट्रिक्ट कोर्ट फाइलिंग के लिए समर्पित मॉड्यूल।" if is_hi else "Dedicated modules for High Court & District Court filings."
+            st.markdown(f"""
+                <div class="about-left-box">
+                    <div style="font-weight: 700; font-size: 16px; color: {text_main}; margin-bottom: 10px;">{ab_title}</div>
+                    <ul style="font-size: 14px; color: {text_sub}; line-height: 1.7; padding-left: 18px; margin: 0;">
+                        <li>{ab_li1}</li>
+                        <li>{ab_li2}</li>
+                        <li>{ab_li3}</li>
+                    </ul>
+                </div>
+            """, unsafe_allow_html=True)
+        with ab2:
+            if is_hi:
+                ab_right_html = f"""
+                    <div style="font-size: 15px; color: {text_sub}; line-height: 1.7; padding-top: 8px;">
+                        <strong style="color: {text_main};">Krilex</strong> एक विशेष लीगल ड्राफ्टिंग एप्लिकेशन है जिसे अधिवक्ताओं और कानूनी पेशेवरों का कीमती समय बचाने के लिए बनाया गया है।<br><br>
+                        सुरक्षित जीमेल ओटीपी (OTP) सत्यापन, वॉयस-टू-टेक्स्ट डिक्टेशन और सटीक कोर्ट फ़ॉर्मेटिंग के साथ, हम दैनिक न्यायिक दस्तावेज़ीकरण को सरल बनाते हैं।
+                    </div>
+                """
+            else:
+                ab_right_html = f"""
+                    <div style="font-size: 15px; color: {text_sub}; line-height: 1.7; padding-top: 8px;">
+                        <strong style="color: {text_main};">Krilex</strong> is a specialized legal drafting application built to save valuable time for advocates and legal professionals.<br><br>
+                        With secure Gmail OTP authentication, voice-to-text paragraph dictation, and precise court formatting, we simplify daily judicial documentation.
+                    </div>
+                """
+            st.markdown(ab_right_html, unsafe_allow_html=True)
+
+        st.markdown(f"<hr style='margin: 35px 0 10px 0; border-color: {border_col};'>", unsafe_allow_html=True)
+
+        # 5. Plans & Pricing
+        st.markdown(f'<div class="section-heading">{"प्लान्स और प्राइसिंग" if is_hi else "PLANS & PRICING"}</div>', unsafe_allow_html=True)
+        p1, p2, p3 = st.columns(3, gap="medium")
+        with p1:
+            p1_name = "अर्ली बर्ड फ्री" if is_hi else "Early Bird Free"
+            p1_desc = "बेसिक कैविएट और स्टे ड्राफ्टिंग प्रीव्यू" if is_hi else "Basic Caveat & Stay Drafting Preview"
+            st.markdown(f"""
+                <div class="plan-box">
+                    <div style="font-weight: 700; color: {text_sub}; font-size: 15px;">{p1_name}</div>
+                    <div class="plan-price">₹0</div>
+                    <div style="font-size: 12px; color: {text_sub};">{p1_desc}</div>
+                </div>
+            """, unsafe_allow_html=True)
+            if st.button("मुफ़्त ₹0" if is_hi else "Free ₹0", key="plan_free_btn", use_container_width=True):
+                st.session_state.page = "register"
+                st.rerun()
+
+        with p2:
+            p2_badge = "प्रति दिन भुगतान" if is_hi else "PAY PER DAY"
+            p2_name = "24-घंटे का डे पास" if is_hi else "24-Hour Day Pass"
+            p2_desc = "24 घंटे के लिए असीमित लीगल पीडीएफ डाउनलोड" if is_hi else "Unlimited Legal PDF Downloads for 24 Hours"
+            st.markdown(f"""
+                <div class="plan-box-popular">
+                    <span style="background: #881337; color: white; font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 12px;">{p2_badge}</span>
+                    <div style="font-weight: 700; color: #881337; font-size: 15px; margin-top: 8px;">{p2_name}</div>
+                    <div class="plan-price" style="color: #881337;">₹20</div>
+                    <div style="font-size: 12px; color: #881337;">{p2_desc}</div>
+                </div>
+            """, unsafe_allow_html=True)
+            if st.button("अभी खरीदें" if is_hi else "Pricing Now", key="plan_day_btn", type="primary", use_container_width=True):
+                st.session_state.page = "login"
+                st.rerun()
+
+        with p3:
+            p3_name = "मासिक एडवोकेट प्रो" if is_hi else "Monthly Advocate Pro"
+            p3_desc = "पूर्ण एक्सेस, वॉयस डिक्टेशन और 90-दिन कैविएट वॉचलिस्ट" if is_hi else "Full Access, Voice Dictation & 90-Day Watchlist"
+            st.markdown(f"""
+                <div class="plan-box">
+                    <div style="font-weight: 700; color: {text_sub}; font-size: 15px;">{p3_name}</div>
+                    <div class="plan-price">₹299</div>
+                    <div style="font-size: 12px; color: {text_sub};">{p3_desc}</div>
+                </div>
+            """, unsafe_allow_html=True)
+            if st.button("प्रो प्लान चुनें" if is_hi else "Pricing Pro", key="plan_pro_btn", use_container_width=True):
+                st.session_state.page = "login"
+                st.rerun()
+
+        st.markdown(f"<hr style='margin: 35px 0 10px 0; border-color: {border_col};'>", unsafe_allow_html=True)
+
+        # 6. Dynamic User Reviews
+        st.markdown(f'<div class="section-heading">{"हमारे उपयोगकर्ता क्या कहते हैं" if is_hi else "WHAT OUR USERS SAY"}</div>', unsafe_allow_html=True)
+        
         real_reviews = db.get_latest_reviews(limit=5)
         if real_reviews:
             for r_name, r_text, r_rating in real_reviews:
                 stars = "⭐" * int(r_rating)
                 st.markdown(f"""
-                    <div style="text-align: center; background: #F8FAFC; padding: 16px; border-radius: 10px; border: 1px solid #E2E8F0; max-width: 680px; margin: 10px auto;">
+                    <div style="text-align: center; background: {card_bg}; padding: 16px; border-radius: 10px; border: 1px solid {border_col}; max-width: 680px; margin: 10px auto;">
                         <div style="font-size: 16px;">{stars}</div>
-                        <p style="font-style: italic; color: #1E293B; margin: 8px 0;">"{r_text}"</p>
-                        <div style="font-weight: 700; font-size: 13px; color: #475569;">— {r_name}</div>
+                        <p style="font-style: italic; color: {text_main}; margin: 8px 0;">"{r_text}"</p>
+                        <div style="font-weight: 700; font-size: 13px; color: {text_sub};">— {r_name}</div>
                     </div>
                 """, unsafe_allow_html=True)
 
         sp_rev1, rev_mid, sp_rev2 = st.columns([2, 3, 2])
         with rev_mid:
-            with st.expander("✍️ Leave a Comment / Review"):
+            with st.expander("✍️ अपनी राय / समीक्षा लिखें" if is_hi else "✍️ Leave a Comment / Review"):
                 with st.form("user_review_form", clear_on_submit=True):
-                    rev_name = st.text_input("Your Name & Court")
-                    rev_rating = st.selectbox("Rating", [5, 4, 3, 2, 1], format_func=lambda x: "⭐" * x)
-                    rev_text = st.text_area("Your Feedback", height=70)
+                    rev_name = st.text_input("आपका नाम और कोर्ट" if is_hi else "Your Name & Court")
+                    rev_rating = st.selectbox("रेटिंग" if is_hi else "Rating", [5, 4, 3, 2, 1], format_func=lambda x: "⭐" * x)
+                    rev_text = st.text_area("आपका अनुभव / सुझाव" if is_hi else "Your Feedback", height=70)
                     
                     rev_b1, rev_b2 = st.columns(2)
                     with rev_b1:
-                        submit_rev = st.form_submit_button("Submit Review", type="primary", use_container_width=True)
+                        submit_rev = st.form_submit_button("समीक्षा सबमिट करें" if is_hi else "Submit Review", type="primary", use_container_width=True)
                     with rev_b2:
-                        cancel_rev = st.form_submit_button("Cancel", use_container_width=True)
+                        cancel_rev = st.form_submit_button("रद्द करें" if is_hi else "Cancel", use_container_width=True)
 
                     if submit_rev:
                         if rev_name.strip() and rev_text.strip():
                             if db.add_user_review(rev_name.strip(), rev_text.strip(), rev_rating):
-                                st.success("Thank you! Your review has been published.")
+                                st.success("धन्यवाद! आपकी समीक्षा प्रकाशित कर दी गई है।" if is_hi else "Thank you! Your review has been published.")
                                 st.rerun()
                         else:
-                            st.warning("Please enter both your name and feedback.")
+                            st.warning("कृपया अपना नाम और सुझाव दोनों दर्ज करें।" if is_hi else "Please enter both your name and feedback.")
                     elif cancel_rev:
                         st.rerun()
+
 
 
 
