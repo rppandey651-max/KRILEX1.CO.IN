@@ -1397,7 +1397,274 @@ else:
             # ====================================================
             # SUB-PAGE LAYER A: THE CONTENT COMPILER EDITOR VIEW
             # ====================================================
-            if st.session_state.canvas_sub_page == "editor":
+            if active_form == "Entire Petition":
+                st.markdown("""
+                    <style>
+                    .block-container { max-width: 97% !important; padding-left: 2rem !important; padding-right: 2rem !important; }
+                    .live-paper-sheet {
+                        font-family: 'Times New Roman', Times, serif;
+                        font-size: 14pt;
+                        line-height: 2.0;
+                        background-color: #ffffff;
+                        color: #000000;
+                        border: 1px solid #cbd5e1;
+                        box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+                        padding: 45px 50px;
+                        height: 84vh;
+                        overflow-y: auto;
+                        border-radius: 6px;
+                    }
+                    </style>
+                """, unsafe_allow_html=True)
+
+                from datetime import datetime, date
+                if "wp_events_count" not in st.session_state: st.session_state.wp_events_count = 2
+                if "wp_annex_count" not in st.session_state: st.session_state.wp_annex_count = 1
+
+                editor_col, preview_col = st.columns([1.15, 1.0], gap="large")
+
+                with editor_col:
+                    st.markdown("### ⚖️ Writ Petition Workstation (Live Sync Active)")
+
+                    with st.expander("1. Jurisdiction & Basic Parameters", expanded=True):
+                        c1, c2 = st.columns(2)
+                        with c1:
+                            district_val = st.text_input("Forum District", value=st.session_state.get("persist_district", "PRAYAGRAJ"), key="wp_dist").upper()
+                            writ_cat = st.selectbox("Writ Category", [
+                                "Civil Misc. Writ Petition",
+                                "Criminal Misc. Writ Petition",
+                                "Matters Under Article 227",
+                                "Public Interest Litigation (PIL)"
+                            ], key="wp_cat")
+                        with c2:
+                            prov_val = st.selectbox("Article / Provision", [
+                                "Article 226 of the Constitution of India",
+                                "Article 227 of the Constitution of India"
+                            ], key="wp_prov")
+                            ord_date = st.date_input("Impugned Order Date", format="DD/MM/YYYY", key="wp_odate").strftime("%d-%m-%Y")
+                        impugned_auth = st.text_input("Impugned Order Passed By", placeholder="e.g. DISTRICT MAGISTRATE, PRAYAGRAJ", key="wp_auth").upper()
+
+                    with st.expander("2. Parties Stack (Petitioners & Respondents)", expanded=False):
+                        for i in range(st.session_state.p_count):
+                            val = st.text_input(f"Petitioner No. {i+1}", placeholder="Name S/o ..., R/o ...", key=f"wp_p_{i}").upper()
+                            if val: p_names_list.append(val)
+                        if st.button("➕ Add Petitioner", key="wp_add_p"):
+                            st.session_state.p_count += 1; st.rerun()
+
+                        st.markdown("---")
+                        for j in range(st.session_state.r_count):
+                            val = st.text_input(f"Respondent No. {j+1}", placeholder="State of U.P. Through...", key=f"wp_r_{j}").upper()
+                            if val: r_names_list.append(val)
+                        if st.button("➕ Add Respondent", key="wp_add_r"):
+                            st.session_state.r_count += 1; st.rerun()
+
+                    with st.expander("3. Dates & Events Chronology", expanded=False):
+                        events_list = []
+                        for ev_i in range(st.session_state.wp_events_count):
+                            ec1, ec2 = st.columns([1, 2.5])
+                            ev_d = ec1.text_input(f"Date {ev_i+1}", placeholder="DD-MM-YYYY", key=f"wp_ev_d_{ev_i}")
+                            ev_t = ec2.text_input(f"Event {ev_i+1}", placeholder="Brief event description...", key=f"wp_ev_t_{ev_i}")
+                            if ev_d or ev_t:
+                                events_list.append((ev_d or "____", ev_t or "____"))
+                        if st.button("➕ Add Event Row", key="wp_add_ev"):
+                            st.session_state.wp_events_count += 1; st.rerun()
+
+                    with st.expander("4. Index & Annexures List", expanded=False):
+                        include_stay_app = st.checkbox("Include Stay Application in Index", value=True, key="wp_inc_stay")
+                        include_exemption = st.checkbox("Include Exemption Application in Index", value=False, key="wp_inc_exemp")
+                        annexures_list = []
+                        for ax_i in range(st.session_state.wp_annex_count):
+                            ac1, ac2 = st.columns([2.5, 1])
+                            ax_desc = ac1.text_input(f"Annexure-{ax_i+1} Description", placeholder="Copy of impugned order dated...", key=f"wp_ax_d_{ax_i}")
+                            ax_page = ac2.text_input(f"Pages", placeholder="e.g. 15-20", key=f"wp_ax_p_{ax_i}")
+                            if ax_desc:
+                                annexures_list.append((f"Annexure-{ax_i+1}", ax_desc, ax_page or "____"))
+                        if st.button("➕ Add Annexure", key="wp_add_ax"):
+                            st.session_state.wp_annex_count += 1; st.rerun()
+                    with st.expander("5. Facts & Grounds (Voice Dictation + Auto-Numbering)", expanded=True):
+                        default_wp_facts = (
+                            f"1- That the Petitioner(s) is/are aggrieved by the arbitrary order dated {ord_date} passed by {impugned_auth or 'the Respondent Authority'}, District {district_val}.\n\n"
+                            "2- That the impugned action is wholly illegal, arbitrary and violative of Articles 14 and 21 of the Constitution of India."
+                        )
+                        if "wp_facts_box" not in st.session_state:
+                            st.session_state.wp_facts_box = default_wp_facts
+
+                        st.write("🎤 **Dictate Paragraph (Click Mic to Record & Stop to Auto-Number):**")
+                        wp_audio = st.audio_input("Dictate Writ Paragraph", label_visibility="collapsed", key="wp_mic_input")
+                        if wp_audio is not None:
+                            wp_audio_id = hash(wp_audio.getvalue())
+                            if st.session_state.get("wp_last_audio") != wp_audio_id:
+                                import speech_recognition as sr
+                                recognizer = sr.Recognizer()
+                                try:
+                                    with sr.AudioFile(wp_audio) as source:
+                                        audio_data = recognizer.record(source)
+                                        spoken_txt = recognizer.recognize_google(audio_data, language="en-IN")
+                                        cur_txt = st.session_state.wp_facts_box.rstrip()
+                                        nums = re.findall(r'(?:^|\n)(\d+)-', cur_txt)
+                                        next_n = int(nums[-1]) + 1 if nums else 1
+                                        st.session_state.wp_facts_box = f"{cur_txt}\n\n{next_n}- {spoken_txt}".strip()
+                                        st.session_state.wp_last_audio = wp_audio_id
+                                        st.rerun()
+                                except Exception as e:
+                                    st.warning(f"⚠️ Voice input error: {e}")
+
+                        wp_facts = st.text_area("Statement of Facts:", key="wp_facts_box", height=160)
+
+                    with st.expander("6. Writ Prayer & Relief Clauses", expanded=True):
+                        if "wp_prayer_txt" not in st.session_state:
+                            st.session_state.wp_prayer_txt = (
+                                f"(a) Issue a writ, order or direction in the nature of CERTIORARI quashing the impugned order dated {ord_date};\n"
+                                "(b) Issue a writ, order or direction in the nature of MANDAMUS commanding the Respondents not to interfere in peaceful rights of Petitioner(s);\n"
+                                "(c) Issue any other suitable writ, order or direction as this Hon'ble Court may deem fit and proper."
+                            )
+
+                        ch1, ch2, ch3 = st.columns(3)
+                        if ch1.button("+ Certiorari", use_container_width=True, key="wp_chip_cert"):
+                            st.session_state.wp_prayer_txt += f"\n- Issue a writ of CERTIORARI quashing impugned order dated {ord_date}."
+                            st.rerun()
+                        if ch2.button("+ Mandamus", use_container_width=True, key="wp_chip_mand"):
+                            st.session_state.wp_prayer_txt += "\n- Issue a writ of MANDAMUS directing Respondents to decide representation."
+                            st.rerun()
+                        if ch3.button("+ Interim Stay", use_container_width=True, key="wp_chip_stay"):
+                            st.session_state.wp_prayer_txt += f"\n- Stay the effect and operation of impugned order dated {ord_date} during pendency."
+                            st.rerun()
+
+                        writ_prayer = st.text_area("Edit Prayer Clauses:", key="wp_prayer_txt", height=130)
+
+                    if st.button("🔙 Cancel & Back to Dashboard", use_container_width=True, key="wp_exit_btn"):
+                        st.session_state.active_app_tile = None
+                        st.rerun()
+                with preview_col:
+                    p_str = "\n".join([f"{idx+1}. {x}" for idx, x in enumerate(p_names_list)]) or "1. _____________________"
+                    r_str = "\n".join([f"{idx+1}. {x}" for idx, x in enumerate(r_names_list)]) or "1. _____________________"
+                    today_str = date.today().strftime("%d-%m-%Y")
+                    adv_str = f"ADV. {st.session_state.username.upper()}"
+                    title_line = f"{writ_cat} No. ______ of {datetime.now().year}"
+
+                    # Build Index Section
+                    idx_rows = [
+                        "1.  Index                                                | 1",
+                        "2.  Dates and Events                                     | 2"
+                    ]
+                    sr_no = 3
+                    if include_stay_app:
+                        idx_rows.append(f"{sr_no}.  Civil Misc. Stay Application                         | ____")
+                        sr_no += 1
+                    if include_exemption:
+                        idx_rows.append(f"{sr_no}.  Civil Misc. Exemption Application                    | ____")
+                        sr_no += 1
+                    idx_rows.append(f"{sr_no}.  Main Writ Petition ({writ_cat})          | ____")
+                    sr_no += 1
+                    for ax_tag, ax_d, ax_p in annexures_list:
+                        idx_rows.append(f"{sr_no}.  {ax_tag}: {ax_d} | {ax_p}")
+                        sr_no += 1
+                    idx_rows.append(f"{sr_no}.  Affidavit                                            | ____")
+                    idx_rows.append(f"{sr_no+1}.  Vakalatnama                                          | ____")
+                    index_block = "\n".join(idx_rows)
+
+                    # Build Dates & Events Section
+                    ev_block = "\n".join([f"{d}  :  {t}" for d, t in events_list]) if events_list else f"{ord_date}  :  Impugned order passed by {impugned_auth or 'Respondent Authority'}."
+
+                    live_doc_text = f"""IN THE HIGH COURT OF JUDICATURE AT ALLAHABAD
+***********
+INDEX
+IN
+{title_line}
+(Under {prov_val})
+DISTRICT - {district_val}
+
+{p_str}
+---- Petitioner(s)
+VERSUS
+{r_str}
+---- Respondent(s)
+
+PARTICULARS                                              | PAGES
+----------------------------------------------------------------
+{index_block}
+
+================================================================
+
+IN THE HIGH COURT OF JUDICATURE AT ALLAHABAD
+***********
+DATES AND EVENTS
+
+{ev_block}
+
+================================================================
+
+IN THE HIGH COURT OF JUDICATURE AT ALLAHABAD
+***********
+{title_line}
+(Under {prov_val})
+
+DISTRICT - {district_val}
+
+{p_str}
+---- Petitioner(s)
+
+VERSUS
+
+{r_str}
+---- Respondent(s)
+
+TO,
+    The Hon'ble Chief Justice and his other companion Judges of the aforesaid Court.
+
+    The humble petition of the above-named Petitioner(s) most respectfully showeth as under:
+
+{wp_facts}
+
+PRAYER:
+    It is, therefore, most respectfully prayed that this Hon'ble Court may graciously be pleased to:
+{writ_prayer}
+
+DATED: {today_str}                                        FILED BY: {adv_str}
+                                                    COUNSEL FOR PETITIONER(S)"""
+
+                    def generate_wp_pdf(text_content):
+                        pdf = FPDF(format=(215.9, 355.6), unit="mm")
+                        pdf.set_margins(left=38.1, top=25.4, right=25.4)
+                        pdf.set_auto_page_break(auto=True, margin=25.4)
+                        pdf.add_page()
+                        safe = text_content.encode("latin-1", "replace").decode("latin-1")
+                        for line in safe.split("\n"):
+                            s = line.strip()
+                            if not s:
+                                pdf.ln(4); continue
+                            if s.startswith("===="):
+                                pdf.add_page(); continue
+                            pdf.set_x(38.1)
+                            if s in ["INDEX", "DATES AND EVENTS"] or "IN THE HIGH COURT" in s or writ_cat in s:
+                                pdf.set_font("Times", "B", 14)
+                                pdf.multi_cell(152.4, 9, text=s, align="C")
+                            elif s in ["***********", "VERSUS", "PRAYER:", "IN"] or s.startswith("(Under "):
+                                pdf.set_font("Times", "", 14)
+                                pdf.multi_cell(152.4, 9, text=s, align="C")
+                            elif any(k in s for k in ["DISTRICT -", "---- Petitioner", "---- Respondent", "FILED BY:", "COUNSEL FOR"]):
+                                pdf.set_font("Times", "", 14)
+                                pdf.multi_cell(152.4, 8, text=s, align="R")
+                            else:
+                                pdf.set_font("Times", "", 14)
+                                pdf.multi_cell(152.4, 10, text=s, align="J")
+                        return bytes(pdf.output())
+
+                    top_p1, top_p2 = st.columns([1.4, 1])
+                    top_p1.markdown("#### 📄 Live Legal Preview (14pt)")
+                    top_p2.download_button(
+                        "📥 Download Court PDF",
+                        data=generate_wp_pdf(live_doc_text),
+                        file_name="writ_petition_complete.pdf",
+                        mime="application/pdf",
+                        type="primary",
+                        use_container_width=True
+                    )
+
+                    html_preview = live_doc_text.replace("\n", "<br>")
+                    st.markdown(f'<div class="live-paper-sheet">{html_preview}</div>', unsafe_allow_html=True)
+
+            elif st.session_state.canvas_sub_page == "editor":
                 st.markdown("""
                     <style>
                     .block-container {
