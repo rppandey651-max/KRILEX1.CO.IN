@@ -1331,6 +1331,9 @@ else:
                 st.markdown("#### 📸 Image to Typed Copy (Scan Order / FIR / Hand-Written Note)")
                 st.caption("Upload any clear photo of a court order, FIR, or handwritten note to convert it into editable, copy-ready text.")
 
+                if "dash_ocr_output_area" not in st.session_state:
+                    st.session_state.dash_ocr_output_area = ""
+
                 ocr_col1, ocr_col2 = st.columns([1.2, 1.8], gap="medium")
 
                 with ocr_col1:
@@ -1351,14 +1354,11 @@ else:
                         st.image(uploaded_doc_img, caption="Uploaded Document Preview", use_container_width=True)
 
                 with ocr_col2:
-                    if "extracted_ocr_text" not in st.session_state:
-                        st.session_state.extracted_ocr_text = ""
-
                     if extract_btn:
                         if uploaded_doc_img is None:
                             st.warning("⚠️ Please upload an image first.")
                         else:
-                            with st.spinner("Reading text from image... Please wait..."):
+                            with st.spinner("Reading text from image... (First time may take 20-30s)"):
                                 try:
                                     import easyocr
                                     import numpy as np
@@ -1367,25 +1367,30 @@ else:
                                     @st.cache_resource
                                     def get_ocr_reader(lang_choice):
                                         langs = ['hi', 'en'] if lang_choice == "Hindi + English" else ['en']
-                                        return easyocr.Reader(langs, gpu=False)
+                                        return easyocr.Reader(langs, gpu=False, model_storage_directory="/tmp/.EasyOCR")
 
                                     img = Image.open(uploaded_doc_img).convert("RGB")
+                                    # इमेज को थोड़ा छोटा करें ताकि सर्वर की RAM न भरे
+                                    img.thumbnail((1600, 1600))
                                     img_np = np.array(img)
+                                    
                                     reader = get_ocr_reader(ocr_lang)
                                     results = reader.readtext(img_np, detail=0, paragraph=True)
-                                    st.session_state.extracted_ocr_text = "\n\n".join(results)
-                                    st.success("✅ Text extracted successfully!")
+                                    
+                                    if results:
+                                        st.session_state.dash_ocr_output_area = "\n\n".join(results)
+                                        st.rerun()
+                                    else:
+                                        st.warning("⚠️ Image se koi saaf text nahi mil paya. Clear photo upload karein.")
                                 except Exception as ocr_err:
                                     st.error(f"⚠️ OCR Error: {ocr_err}")
 
                     typed_output = st.text_area(
                         "Typed & Copy-Ready Text (Edit or Copy below):",
-                        value=st.session_state.extracted_ocr_text,
                         height=220,
                         placeholder="Extracted text will appear here...",
                         key="dash_ocr_output_area"
                     )
-                    st.session_state.extracted_ocr_text = typed_output
 
                     if typed_output.strip():
                         act_ocr1, act_ocr2 = st.columns(2)
@@ -1404,6 +1409,7 @@ else:
                                 mime="text/plain",
                                 use_container_width=True
                             )
+
 
             st.markdown("<br>", unsafe_allow_html=True)
 
