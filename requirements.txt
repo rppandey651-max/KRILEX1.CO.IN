@@ -1,3 +1,5 @@
 streamlit
 SpeechRecognition
 fpdf2
+easyocr
+Pillow
